@@ -415,18 +415,25 @@ console.log('a is: ' + this.a)
 // -> "a is: 1"
 
 
-There are also other hooks which will be called at different stages of the instance’s lifecycle, for example mounted, updated, and destroyed. All lifecycle hooks are called with their this context pointing to the Vue instance invoking it. You may have been wondering where the concept of “controllers” lives in the Vue world and the answer is: there are no controllers. Your custom logic for a component would be split among these lifecycle hooks. 
 
 也有一些其它的钩子，在实例生命周期的不同阶段调用，如 mounted、 updated 、destroyed 。钩子的 this 指向调用它的 Vue 实例。一些用户可能会问 Vue.js 是否有“控制器”的概念？答案是，没有。组件的自定义逻辑可以分布在这些钩子中。 
 
 生命周期图示 
-![](C:\Users\lwx528906\Pictures\截图.png)
-下图说明了实例的生命周期。你不需要立马弄明白所有的东西，不过以后它会有帮助。 
 
-Lifecycle 
+vue 2.0          - description
+---------------------------------------------------------------------------
+beforeCreate     - 组件实例刚被创建，组件属性计算之前，如data属性等
+created          - 组件实例创建完成，属性已绑定，但DOM还未完成，$el 属性还不存在
+beforeMount      - 模板编译/挂载之前
+mounted          - 模板编译/挂载之后
+beforeUpdate     - 组件更新之前
+updated          - 组件更新之后
+activated        - for keep-alive,组件被激活时调用
+deactivated      - for keep-alive,组件被移除时调用
+beforeDestory    - 组件销毁前调用
+destoryed        - 组件销毁后调用
 
-模板语法
-
+# 模板语法
 
 Vue.js 使用了基于 HTML 的模版语法，允许开发者声明式地将 DOM 绑定至底层 Vue 实例的数据。所有 Vue.js 的模板都是合法的 HTML ，所以能被遵循规范的浏览器和 HTML 解析器解析。 
 
@@ -434,164 +441,155 @@ Vue.js 使用了基于 HTML 的模版语法，允许开发者声明式地将 DOM
 
 如果你熟悉虚拟 DOM 并且偏爱 JavaScript 的原始力量，你也可以不用模板，直接写渲染（render）函数，使用可选的 JSX 语法。 
 
-插值 
+### 插值 
 
-文本 
+### 文本 
 
 数据绑定最常见的形式就是使用 “Mustache” 语法（双大括号）的文本插值： 
 
-1.<span>Message: {{ msg }}</span>
+<span>Message: {{ msg }}</span>
 
 
 Mustache 标签将会被替代为对应数据对象上 msg 属性的值。无论何时，绑定的数据对象上 msg 属性发生了改变，插值处的内容都会更新。 
 
 通过使用 v-once 指令，你也能执行一次性地插值，当数据改变时，插值处的内容不会更新。但请留心这会影响到该节点上所有的数据绑定： 
 
-1.<span v-once>This will never change: {{ msg }}</span>
+<span v-once>This will never change: {{ msg }}</span>
 
 
-纯 HTML 
+### 纯 HTML 
 
 双大括号会将数据解释为纯文本，而非 HTML 。为了输出真正的 HTML ，你需要使用 v-html 指令： 
 
-1.<div v-html="rawHtml"></div>
+<div v-html="rawHtml"></div>
 
 
 被插入的内容都会被当做 HTML —— 数据绑定会被忽略。注意，你不能使用 v-html 来复合局部模板，因为 Vue 不是基于字符串的模板引擎。组件更适合担任 UI 重用与复合的基本单元。 
 
 你的站点上动态渲染的任意 HTML 可能会非常危险，因为它很容易导致 XSS 攻击。请只对可信内容使用 HTML 插值，绝不要对用户提供的内容插值。 
 
-属性 
+### 属性 
 
 Mustache 不能在 HTML 属性中使用，应使用 v-bind 指令： 
 
-1.<div v-bind:id="dynamicId"></div>
+<div v-bind:id="dynamicId"></div>
 
 
 这对布尔值的属性也有效 —— 如果条件被求值为 false 的话该属性会被移除： 
 
-1.<button v-bind:disabled="someDynamicCondition">Button</button>
+<button v-bind:disabled="someDynamicCondition">Button</button>
 
 
-使用 JavaScript 表达式 
+### 使用 JavaScript 表达式 
 
 迄今为止，在我们的模板中，我们一直都只绑定简单的属性键值。但实际上，对于所有的数据绑定， Vue.js 都提供了完全的 JavaScript 表达式支持。 
 
-1.{{ number + 1 }}
-2.{{ ok ? 'YES' : 'NO' }}
-3.{{ message.split('').reverse().join('') }}
-4.<div v-bind:id="'list-' + id"></div>
+{{ number + 1 }}
+{{ ok ? 'YES' : 'NO' }}
+{{ message.split('').reverse().join('') }}
+<div v-bind:id="'list-' + id"></div>
 
 
 这些表达式会在所属 Vue 实例的数据作用域下作为 JavaScript 被解析。有个限制就是，每个绑定都只能包含单个表达式，所以下面的例子都不会生效。 
 
-1.<!-- 这是语句，不是表达式 -->
-2.{{ var a = 1 }}
-3.<!-- 流控制也不会生效，请使用三元表达式 -->
-4.{{ if (ok) { return message } }}
+<!-- 这是语句，不是表达式 -->
+{{ var a = 1 }}
+<!-- 流控制也不会生效，请使用三元表达式 -->
+{{ if (ok) { return message } }}
 
 
 模板表达式都被放在沙盒中，只能访问全局变量的一个白名单，如 Math 和 Date 。你不应该在模板表达式中试图访问用户定义的全局变量。 
 
-过滤器 
+### 过滤器 
 
 Vue.js 允许你自定义过滤器，被用作一些常见的文本格式化。过滤器应该被添加在 mustache 插值的尾部，由“管道符”指示： 
 
-1.{{ message | capitalize }}
-
+{{ message | capitalize }}
 
 Vue 2.x 中，过滤器只能在 mustache 绑定中使用。为了在指令绑定中实现同样的行为，你应该使用计算属性。 
 
 过滤器函数总接受表达式的值作为第一个参数。 
 
-1.new Vue({
-2.// ...
-3.filters: {
-4.capitalize: function (value) {
-5.if (!value) return ''
-6.value = value.toString()
-7.return value.charAt(0).toUpperCase() + value.slice(1)
-8.}
-9.}
-10.})
+new Vue({
+// ...
+filters: {
+capitalize: function (value) {
+if (!value) return ''
+value = value.toString()
+return value.charAt(0).toUpperCase() + value.slice(1)
+}
+}
+})
 
 
-过滤器可以串联： 
+### 过滤器可以串联： 
 
-1.{{ message | filterA | filterB }}
+{{ message | filterA | filterB }}
 
 
-过滤器是 JavaScript 函数，因此可以接受参数： 
+### 过滤器是 JavaScript 函数，因此可以接受参数： 
 
-1.{{ message | filterA('arg1', arg2) }}
-
+{{ message | filterA('arg1', arg2) }}
 
 这里，字符串 'arg1' 将传给过滤器作为第二个参数， arg2 表达式的值将被求值然后传给过滤器作为第三个参数。 
 
-指令 
+### 指令 
 
 指令（Directives）是带有 v- 前缀的特殊属性。指令属性的值预期是单一 JavaScript 表达式（除了 v-for，之后再讨论）。指令的职责就是当其表达式的值改变时相应地将某些行为应用到 DOM 上。让我们回顾一下在介绍里的例子： 
 
-1.<p v-if="seen">Now you see me</p>
-
+<p v-if="seen">Now you see me</p>
 
 这里， v-if 指令将根据表达式 seen 的值的真假来移除/插入 <p> 元素。 
 
-参数 
+### 参数 
 
 一些指令能接受一个“参数”，在指令后以冒号指明。例如， v-bind 指令被用来响应地更新 HTML 属性： 
 
-1.<a v-bind:href="url"></a>
-
+<a v-bind:href="url"></a>
 
 在这里 href 是参数，告知 v-bind 指令将该元素的 href 属性与表达式 url 的值绑定。 
 
 另一个例子是 v-on 指令，它用于监听 DOM 事件： 
 
-1.<a v-on:click="doSomething">
-
+<a v-on:click="doSomething">
 
 在这里参数是监听的事件名。我们也会更详细地讨论事件处理。 
 
-修饰符 
+### 修饰符 
 
 修饰符（Modifiers）是以半角句号 . 指明的特殊后缀，用于指出一个指定应该以特殊方式绑定。例如，.prevent 修饰符告诉 v-on 指令对于触发的事件调用 event.preventDefault()： 
 
-1.<form v-on:submit.prevent="onSubmit"></form>
-
+<form v-on:submit.prevent="onSubmit"></form>
 
 之后当我们更深入地了解 v-on 与 v-model时，会看到更多修饰符的使用。 
 
-缩写 
+### 缩写 
 
 v- 前缀在模板中是作为一个标示 Vue 特殊属性的明显标识。当你使用 Vue.js 为现有的标记添加动态行为时，它会很有用，但对于一些经常使用的指令来说有点繁琐。同时，当搭建 Vue.js 管理所有模板的 SPA 时，v- 前缀也变得没那么重要了。因此，Vue.js 为两个最为常用的指令提供了特别的缩写： 
 
-v-bind 缩写 
+### v-bind 缩写 
 
-1.<!-- 完整语法 -->
-2.<a v-bind:href="url"></a>
-3.<!-- 缩写 -->
-4.<a :href="url"></a>
+<!-- 完整语法 -->
+<a v-bind:href="url"></a>
+<!-- 缩写 -->
+<a :href="url"></a>
 
+### v-on 缩写 
 
-v-on 缩写 
-
-1.<!-- 完整语法 -->
-2.<a v-on:click="doSomething"></a>
-3.<!-- 缩写 -->
-4.<a @click="doSomething"></a>
-
+<!-- 完整语法 -->
+<a v-on:click="doSomething"></a>
+<!-- 缩写 -->
+<a @click="doSomething"></a>
 
 它们看起来可能与普通的 HTML 略有不同，但 : 与 @ 对于属性名来说都是合法字符，在所有支持 Vue.js 的浏览器都能被正确地解析。而且，它们不会出现在最终渲染的标记。缩写语法是完全可选的，但随着你更深入地了解它们的作用，你会庆幸拥有它们。 
 
-列表渲染
-
+### 列表渲染
 
 v-for 
 
 我们用 v-for 指令根据一组数组的选项列表进行渲染。 v-for 指令需要以 item in items 形式的特殊语法， items 是源数据数组并且 item 是数组元素迭代的别名。 
 
-基本用法 
+### 基本用法 
 
 1.<ul id="example-1">
 2.<li v-for="item in items">
@@ -653,7 +651,7 @@ Template v-for
 6.</ul>
 
 
-对象迭代 v-for 
+### 对象迭代 v-for 
 
 你也可以用 v-for 通过一个对象的属性来迭代。 
 
@@ -675,8 +673,6 @@ Template v-for
 9.}
 10.})
 
-
-效果预览 » 
 
 你也可以提供第二个的参数为键名： 
 
@@ -702,47 +698,32 @@ v-for 也可以取整数。在这种情况下，它将重复多次模板。
 2.<span v-for="n in 10">{{ n }}</span>
 3.</div>
 
-
-效果预览 » 
-
-组件 和 v-for 
-
+### 组件 和 v-for 
 
 了解组件相关知识，查看 组件 。 
 
 在自定义组件里，你可以像任何普通元素一样用 v-for 。 
 
-1.<my-component v-for="item in items"></my-component>
-
+<my-component v-for="item in items"></my-component>
 
 然而他不能自动传递数据到组件里，因为组件有自己独立的作用域。为了传递迭代数据到组件里，我们要用 props ： 
 
-1.<my-component
-2.v-for="(item, index) in items"
-3.v-bind:item="item"
-4.v-bind:index="index">
-5.</my-component>
-
+<my-component
+v-for="(item, index) in items"
+v-bind:item="item"
+v-bind:index="index">
+</my-component>
 
 不自动注入 item 到组件里的原因是，因为这使得组件会紧密耦合到 v-for 如何运作。在一些情况下，明确数据的来源可以使组件可重用。 
 
 下面是一个简单的 todo list 完整的例子： 
 
-1.<div id="todo-list-example">
-2.<input
-3.v-model="newTodoText"
-4.v-on:keyup.enter="addNewTodo"
-5.placeholder="Add a todo"
-6.>
-7.<ul>
-8.<li
-9.is="todo-item"
-10.v-for="(todo, index) in todos"
-11.v-bind:title="todo"
-12.v-on:remove="todos.splice(index, 1)"
-13.></li>
-14.</ul>
-15.</div>
+<div id="todo-list-example">
+<input v-model="newTodoText" v-on:keyup.enter="addNewTodo" placeholder="Add a todo">
+<ul>
+<li is="todo-item" v-for="(todo, index) in todos" v-bind:title="todo" v-on:remove="todos.splice(index, 1)"></li>
+</ul>
+</div>
 
 
 1.Vue.component('todo-item', {
@@ -772,8 +753,6 @@ v-for 也可以取整数。在这种情况下，它将重复多次模板。
 25.}
 26.})
 
-
-效果预览 » 
 
 key 
 
