@@ -48,11 +48,11 @@ Vue.js 不支持 IE8 及其以下版本，因为 Vue.js 使用了 IE8 不能实�
 默认 NPM 包导出的是 运行时 构建。为了使用独立构建，在 webpack 配置中添加下面的别名： 
 
 
-1.resolve: {
-2.alias: {
-3.'vue$': 'vue/dist/vue.js' 
-4.}
-5.}
+resolve: {
+alias: {
+'vue$': 'vue/dist/vue.js' 
+}
+}
 
 对于Browserify，可以用 aliasify 
 
@@ -232,23 +232,20 @@ var app5 = new Vue({
 
 Vue 也提供了 v-model 指令，它使得在表单输入和应用状态中做双向数据绑定变得非常轻巧。 
 
-1.<div id="app-6">
-2.  <p>{{ message }}</p>
-3.  <input v-model="message">
-4.</div>
+<div id="app-6">
+  <p>{{ message }}</p>
+  <input v-model="message">
+</div>
 
 
-1.var app6 = new Vue({
-2.  el: '#app-6',
-3.  data: {
-4.    message: 'Hello Vue!'
-5.  }
-6.})
+var app6 = new Vue({
+  el: '#app-6',
+  data: {
+    message: 'Hello Vue!'
+  }
+})
 
-
-效果预览 » 
-
-用组件构建（应用） 
+### 用组件构建（应用） 
 
 组件系统是 Vue.js 另一个重要概念，因为它提供了一种抽象，让我们可以用独立可复用的小组件来构建大型应用。如果我们考虑到这点，几乎任意类型的应用的界面都可以抽象为一个组件树： 
 
@@ -256,78 +253,76 @@ Component Tree
 
 在 Vue 里，一个组件实质上是一个拥有预定义选项的一个 Vue 实例： 
 
-1.// Define a new component called todo-item
-2.Vue.component('todo-item', {
-3.  template: '<li>This is a todo</li>'
-4.})
+// Define a new component called todo-item
+Vue.component('todo-item', {
+  template: '<li>This is a todo</li>'
+})
 
 
 现在你可以另一个组件模板中写入它： 
 
-1.<ul>
-2.  <!--
-3.  Create an instance of the todo-item component
-4.  -->
-5.  <todo-item></todo-item>
-6.</ul>
+<ul>
+  <!--
+  Create an instance of the todo-item component
+  -->
+  <todo-item></todo-item>
+</ul>
 
 
 但是这样会为每个 todo 渲染同样的文本，这看起来并不是很酷。我们应该将数据从父作用域传到子组件。让我们来修改一下组件的定义，使得它能够接受一个 prop 字段： 
 
-1.Vue.component('todo-item', {
-2.  // The todo-item component now accepts a
-3.  // "prop", which is like a custom attribute.
-4.  // This prop is called todo.
-5.  props: ['todo'],
-6.  template: '<li>{{ todo.text }}</li>'
-7.})
+Vue.component('todo-item', {
+  // The todo-item component now accepts a
+  // "prop", which is like a custom attribute.
+  // This prop is called todo.
+  props: ['todo'],
+  template: '<li>{{ todo.text }}</li>'
+})
 
 
 现在，我们可以使用 v-bind 指令将 todo 传到每一个重复的组件中： 
 
-1.<div id="app-7">
-2.  <ol>
-3.    <!--
-4.    Now we provide each todo-item with the todo object
-5.    it's representing, so that its content can be dynamic
-6.    -->
-7.    <todo-item v-for="todo in todos" v-bind:todo="todo"></todo-item>
-8.  </ol>
-9.</div>
+<div id="app-7">
+  <ol>
+    <!--
+    Now we provide each todo-item with the todo object
+    it's representing, so that its content can be dynamic
+    -->
+    <todo-item v-for="todo in todos" v-bind:todo="todo"></todo-item>
+  </ol>
+</div>
 
 
-1.Vue.component('todo-item', {
-2.  props: ['todo'],
-3.  template: '<li>{{ todo.text }}</li>'
-4.})
-5.var app7 = new Vue({
-6.  el: '#app-7',
-7.  data: {
-8.    todos: [
-9.      { text: 'Learn JavaScript' },
-10.      { text: 'Learn Vue' },
-11.      { text: 'Build something awesome' }
-12.    ]
-13.  }
-14.})
+Vue.component('todo-item', {
+  props: ['todo'],
+  template: '<li>{{ todo.text }}</li>'
+})
+var app7 = new Vue({
+  el: '#app-7',
+  data: {
+    todos: [
+      { text: 'Learn JavaScript' },
+      { text: 'Learn Vue' },
+      { text: 'Build something awesome' }
+    ]
+  }
+})
 
-
-效果预览 » 
 
 这只是一个假设的例子，但是我们已经将应用分割成了两个更小的单元，子元素通过 props 接口实现了与父亲元素很好的解耦。我们现在可以在不影响到父应用的基础上，进一步为我们的 todo 组件改进更多复杂的模板和逻辑。 
 
 在一个大型应用中，为了使得开发过程可控，有必要将应用整体分割成一个个的组件。在后面的教程中我们将详述组件，不过这里有一个（假想）的例子，看看使用了组件的应用模板是什么样的： 
 
-1.<div id="app">
-2.  <app-nav></app-nav>
-3.  <app-view>
-4.    <app-sidebar></app-sidebar>
-5.    <app-content></app-content>
-6.  </app-view>
-7.</div>
+<div id="app">
+  <app-nav></app-nav>
+  <app-view>
+    <app-sidebar></app-sidebar>
+    <app-content></app-content>
+  </app-view>
+</div>
 
 
-与自定义元素的关系 
+### 与自定义元素的关系 
 
 你可能已经注意到 Vue.js 组件非常类似于自定义元素——它是 Web 组件规范的一部分。实际上 Vue.js 的组件语法参考了该规范。例如 Vue 组件实现了 Slot API 与 is 特性。但是，有几个关键的不同： 
 
@@ -341,16 +336,16 @@ Component Tree
 
 我们刚才简单介绍了 Vue.js 核心的一些最基本的特征 - 本指南的其余部分将用更详尽的篇幅去描述其他的一些高级特性，所以一定要阅读完所有的内容哦！ 
 
-Vue 实例
+# Vue 实例
 
 
-构造器 
+### 构造器 
 
 每个 Vue.js 应用都是通过构造函数 Vue 创建一个 Vue 的根实例 启动的： 
 
-1.var vm = new Vue({
-2.// 选项
-3.})
+var vm = new Vue({
+// 选项
+})
 
 
 虽然没有完全遵循 MVVM 模式， Vue 的设计无疑受到了它的启发。因此在文档中经常会使用 vm 这个变量名表示 Vue 实例。 
@@ -359,65 +354,65 @@ Vue 实例
 
 可以扩展 Vue 构造器，从而用预定义选项创建可复用的组件构造器： 
 
-1.var MyComponent = Vue.extend({
-2.// 扩展选项
-3.})
-4.// 所有的 `MyComponent` 实例都将以预定义的扩展选项被创建
-5.var myComponentInstance = new MyComponent()
+var MyComponent = Vue.extend({
+// 扩展选项
+})
+// 所有的 `MyComponent` 实例都将以预定义的扩展选项被创建
+var myComponentInstance = new MyComponent()
 
 
 尽管可以命令式地创建扩展实例，不过在多数情况下建议将组件构造器注册为一个自定义元素，然后声明式地用在模板中。我们将在后面详细说明组件系统。现在你只需知道所有的 Vue.js 组件其实都是被扩展的 Vue 实例。 
 
-属性与方法 
+### 属性与方法 
 
 每个 Vue 实例都会代理其 data 对象里所有的属性： 
 
-1.var data = { a: 1 }
-2.var vm = new Vue({
-3.data: data
-4.})
-5.vm.a === data.a // -> true
-6.// 设置属性也会影响到原始数据
-7.vm.a = 2
-8.data.a // -> 2
-9.// ... 反之亦然
-10.data.a = 3
-11.vm.a // -> 3
+var data = { a: 1 }
+var vm = new Vue({
+data: data
+})
+vm.a === data.a // -> true
+// 设置属性也会影响到原始数据
+vm.a = 2
+data.a // -> 2
+// ... 反之亦然
+data.a = 3
+vm.a // -> 3
 
 
 注意只有这些被代理的属性是响应的。如果在实例创建之后添加新的属性到实例上，它不会触发视图更新。我们将在后面详细讨论响应系统。 
 
 除了 data 属性， Vue 实例暴露了一些有用的实例属性与方法。这些属性与方法都有前缀 $，以便与代理的 data 属性区分。例如： 
 
-1.var data = { a: 1 }
-2.var vm = new Vue({
-3.el: '#example',
-4.data: data
-5.})
-6.vm.$data === data // -> true
-7.vm.$el === document.getElementById('example') // -> true
-8.// $watch 是一个实例方法
-9.vm.$watch('a', function (newVal, oldVal) {
-10.// 这个回调将在 `vm.a`  改变后调用
-11.})
+var data = { a: 1 }
+var vm = new Vue({
+el: '#example',
+data: data
+})
+vm.$data === data // -> true
+vm.$el === document.getElementById('example') // -> true
+// $watch 是一个实例方法
+vm.$watch('a', function (newVal, oldVal) {
+// 这个回调将在 `vm.a`  改变后调用
+})
 
 
 注意，不要在实例属性或者回调函数中（如 vm.$watch('a', newVal => this.myMethod())）使用箭头函数。因为箭头函数绑定父上下文，所以 this 不会像预想的一样是 Vue 实例，而是 this.myMethod 未被定义。 
 
 实例属性和方法的完整列表中查阅 API 参考。 
 
-实例生命周期 
+# 实例生命周期 
 
-1.var vm = new Vue({
-2.data: {
-3.a: 1
-4.},
-5.created: function () {
-6.// `this` 指向 vm 实例
-7.console.log('a is: ' + this.a)
-8.}
-9.})
-10.// -> "a is: 1"
+var vm = new Vue({
+data: {
+a: 1
+},
+created: function () {
+// `this` 指向 vm 实例
+console.log('a is: ' + this.a)
+}
+})
+// -> "a is: 1"
 
 
 There are also other hooks which will be called at different stages of the instance’s lifecycle, for example mounted, updated, and destroyed. All lifecycle hooks are called with their this context pointing to the Vue instance invoking it. You may have been wondering where the concept of “controllers” lives in the Vue world and the answer is: there are no controllers. Your custom logic for a component would be split among these lifecycle hooks. 
@@ -425,12 +420,11 @@ There are also other hooks which will be called at different stages of the insta
 也有一些其它的钩子，在实例生命周期的不同阶段调用，如 mounted、 updated 、destroyed 。钩子的 this 指向调用它的 Vue 实例。一些用户可能会问 Vue.js 是否有“控制器”的概念？答案是，没有。组件的自定义逻辑可以分布在这些钩子中。 
 
 生命周期图示 
-
+![](C:\Users\lwx528906\Pictures\截图.png)
 下图说明了实例的生命周期。你不需要立马弄明白所有的东西，不过以后它会有帮助。 
 
 Lifecycle 
 
- 
 模板语法
 
 
