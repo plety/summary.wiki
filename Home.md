@@ -4,11 +4,11 @@
 
 Vue.js 不支持 IE8 及其以下版本，因为 Vue.js 使用了 IE8 不能实现的 ECMAScript 5 特性。 Vue.js 支持所有兼容 ECMAScript 5 的浏览器。 
 
-更新日志 
+### 更新日志 
 
 每个版本的更新日志见 GitHub。 
  
-独立版本 
+### 独立版本 
 直接下载并用 <script> 标签引入，Vue 会被注册为一个全局变量。重要提示：在开发时请用开发版本，遇到常见错误它会给出友好的警告。 
 
 开发环境不要用最小压缩版，不然就失去了错误提示和警告! 
@@ -18,13 +18,13 @@ Vue.js 不支持 IE8 及其以下版本，因为 Vue.js 使用了 IE8 不能实�
 生产版本删除了警告，22.86kb min+gzip
 
  
-CDN 
+### CDN 
 
 推荐：unpkg, 会保持和 npm 发布的最新的版本一致。可以在 unpkg.com/vue/ 浏览 npm 包资源。 
 
 也可以从 jsdelivr 或 cdnjs 获取，不过这两个服务版本更新可能略滞后。 
  
-NPM 
+### NPM 
 
 在用 Vue.js 构建大型应用时推荐使用 NPM 安装， NPM 能很好地和诸如 Webpack 或 Browserify 模块打包器配合使用。 Vue.js 也提供配套工具来开发单文件组件。 
 
@@ -35,7 +35,7 @@ NPM
 
 
 
-独立构建 vs 运行时构建 
+### 独立构建 vs 运行时构建 
 
 有两种构建方式，独立构建和运行构建。 
 
@@ -59,13 +59,13 @@ NPM
 
 不要用 import Vue from 'vue/dist/vue.js' - 用一些工具或第三方库引入 Vue ，这可能会导致应用程序在同一时间加载运行时和独立构建并造成错误。 
  
-CSP 环境 
+### CSP 环境 
 
 有些环境，如 Google Chrome Apps ，强制应用内容安全策略 (CSP) ，不能使用 new Function() 对表达式求值。这时可以用 CSP 兼容版本。独立的构建取决于该功能编译模板，所以无法使用这些环境。 
 
 另一方面，运行时构建的是完全兼容 CSP 的。当通过 Webpack + vue-loader 或者 Browserify + vueify 构建时，在 CSP 环境中模板将被完美预编译到 render 函数中。 
  
-命令行工具 
+### 命令行工具 
 
 Vue.js 提供一个官方命令行工具，可用于快速搭建大型单页应用。该工具提供开箱即用的构建工具配置，带来现代化的前端开发流程。只需一分钟即可启动带热重载、保存时静态检查以及可用于生产环境的构建配置的项目： 
 
@@ -82,7 +82,7 @@ Vue.js 提供一个官方命令行工具，可用于快速搭建大型单页应�
 
 
 
-开发版本 
+### 开发版本 
 
 重要: 在发布后构建的文件在 Github 仓库的 /dist 文件夹。为了使用 Github 上 Vue 最新的资源，你得自己构建。 
 
@@ -104,7 +104,7 @@ Bower
 
 
 
-AMD 模块加载器 
+### AMD 模块加载器 
 
 独立下载版本或通过 Bower 安装的版本已用 UMD 包装，因此它们可以直接用作 AMD 模块。 
 
@@ -112,7 +112,7 @@ AMD 模块加载器
 # Vue 介绍
 
 
-Vue.js 是什么 
+### Vue.js 是什么 
 
 Vue.js（读音 /vjuː/, 类似于 view） 是一套构建用户界面的 渐进式框架。与其他重量级框架不同的是，Vue 采用自底向上增量开发的设计。Vue 的核心库只关注视图层，并且非常容易学习，非常容易与其它库或已有项目整合。另一方面，Vue 完全有能力驱动采用单文件组件和Vue生态系统支持的库开发的复杂单页应用。 
 
@@ -122,75 +122,63 @@ Vue.js 的目标是通过尽可能简单的 API 实现响应的数据绑定和�
 
 如果你是初学者请看这里Vue2.0 新手入门 — 从环境搭建到发布 
 
-起步 
+### 起步 
 
 尝试 Vue.js 最简单的方法是使用 JSFiddle Hello World 例子。请在浏览器新标签页中打开它，跟着我们查看一些基础示例。如果你喜欢用包管理器下载/安装，查看安装教程。 
 
-声明式渲染 
+### 声明式渲染 
 
 Vue.js 的核心是一个允许你采用简洁的模板语法来声明式的将数据渲染进 DOM 的系统： 
-1.<div id="app"> 
-2. {{ message }}
-3.</div> 
+<div id="app"> 
+ {{ message }}
+</div> 
 
 
 
-1.var app = new Vue({
-2.  el: '#app',
-3.  data: {
-4.    message: 'Hello Vue!'
-5.  }
-6.})
-
-
-
-
-效果预览 » 
+var app = new Vue({
+  el: '#app',
+  data: {
+    message: 'Hello Vue!'
+  }
+})
 
 我们已经生成了我们的第一个 Vue 应用！看起来这跟单单渲染一个字符串模板非常类似，但是 Vue.js 在背后做了大量工作。现在数据和 DOM 已经被绑定在一起，所有的元素都是响应式的。我们如何知道？打开你的浏览器的控制台，并修改 app.message，你将看到上例相应地更新。 
 
 除了绑定插入的文本内容，我们还可以采用这样的方式绑定 DOM 元素属性： 
 
-1.<div id="app-2">
-2.  <span v-bind:title="message">
-3.    Hover your mouse over me for a few seconds to see my dynamically bound title!
-4.  </span>
-5.</div>
+<div id="app-2">
+  <span v-bind:title="message">
+    Hover your mouse over me for a few seconds to see my dynamically bound title!
+  </span>
+</div>
 
 
-1.var app2 = new Vue({
-2.  el: '#app-2',
-3.  data: {
-4.    message: 'You loaded this page on ' + new Date()
-5.  }
-6.})
+var app2 = new Vue({
+  el: '#app-2',
+  data: {
+    message: 'You loaded this page on ' + new Date()
+  }
+})
 
-
-效果预览 » 
 
 这里我们遇到点新东西。你看到的 v-bind 属性被称为指令。指令带有前缀 v-，以表示它们是 Vue.js 提供的特殊属性。可能你已经猜到了，它们会在渲染过的 DOM 上应用特殊的响应式行为。这个指令的简单含义是说：将这个元素节点的 title 属性和 Vue 实例的 message 属性绑定到一起。 
 
 你再次打开浏览器的控制台输入 app2.message = 'some new message'，你就会再一次看到这个绑定了title属性的HTML已经进行了更新。 
 
-条件与循环 
+### 条件与循环 
 
 控制切换一个元素的显示也相当简单： 
 
+<div id="app-3">
+  <p v-if="seen">Now you see me</p>
+</div>
 
-
-1.<div id="app-3">
-2.  <p v-if="seen">Now you see me</p>
-3.</div>
-
-1.var app3 = new Vue({
-2.  el: '#app-3',
-3.  data: {
-4.    seen: true
-5.  }
-6.})
-
-
-效果预览 » 
+var app3 = new Vue({
+  el: '#app-3',
+  data: {
+    seen: true
+  }
+})
 
 继续在控制台设置 app3.seen = false，你会发现 “Now you see me” 消失了。 
 
@@ -198,56 +186,47 @@ Vue.js 的核心是一个允许你采用简洁的模板语法来声明式的将�
 
 也有一些其它指令，每个都有特殊的功能。例如， v-for 指令可以绑定数据到数据来渲染一个列表： 
 
-1.<div id="app-4">
-2.  <ol>
-3.    <li v-for="todo in todos">
-4.      {{ todo.text }}
-5.    </li>
-6.  </ol>
-7.</div>
+<div id="app-4">
+  <ol>
+    <li v-for="todo in todos">
+      {{ todo.text }}
+    </li>
+  </ol>
+</div>
 
-1.var app4 = new Vue({
-2.  el: '#app-4',
-3.  data: {
-4.    todos: [
-5.      { text: 'Learn JavaScript' },
-6.      { text: 'Learn Vue' },
-7.      { text: 'Build something awesome' }
-8.    ]
-9.  }
-10.})
-
-
-
-
-效果预览 » 
+var app4 = new Vue({
+  el: '#app-4',
+  data: {
+    todos: [
+      { text: 'Learn JavaScript' },
+      { text: 'Learn Vue' },
+      { text: 'Build something awesome' }
+    ]
+  }
+})
 
 在控制台里，输入 app4.todos.push({ text: 'New item' })。你会发现列表中多了一栏新内容。 
 
-处理用户输入 
+### 处理用户输入 
 
 为了让用户和你的应用进行互动，我们可以用 v-on 指令绑定一个监听事件用于调用我们 Vue 实例中定义的方法： 
 
-1.<div id="app-5">
-2.  <p>{{ message }}</p>
-3.  <button v-on:click="reverseMessage">Reverse Message</button>
-4.</div>
+<div id="app-5">
+  <p>{{ message }}</p>
+  <button v-on:click="reverseMessage">Reverse Message</button>
+</div>
 
-
-1.var app5 = new Vue({
-2.  el: '#app-5',
-3.  data: {
-4.    message: 'Hello Vue.js!'
-5.  },
-6.  methods: {
-7.    reverseMessage: function () {
-8.      this.message = this.message.split('').reverse().join('')
-9.    }
-10.  }
-11.})
-
-
-效果预览 » 
+var app5 = new Vue({
+  el: '#app-5',
+  data: {
+    message: 'Hello Vue.js!'
+  },
+  methods: {
+    reverseMessage: function () {
+      this.message = this.message.split('').reverse().join('')
+    }
+  }
+})
 
 在 reverseMessage 方法中，我们在没有接触 DOM 的情况下更新了应用的状态 - 所有的 DOM 操作都由 Vue 来处理，你写的代码只需要关注基本逻辑。 
 
