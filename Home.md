@@ -1,6 +1,6 @@
 # Vue.js 2.0 安装教程
 
-兼容性 
+### 兼容性 
 
 Vue.js 不支持 IE8 及其以下版本，因为 Vue.js 使用了 IE8 不能实现的 ECMAScript 5 特性。 Vue.js 支持所有兼容 ECMAScript 5 的浏览器。 
 
