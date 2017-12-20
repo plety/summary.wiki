@@ -3510,3 +3510,2079 @@ Vue.use 会自动阻止注册相同插件多次，届时只会注册一次该插
 
 awesome-vue 集合了来自社区贡献的数以千计的插件和库。 
 
+单文件组件
+
+
+介绍 
+
+在很多Vue项目中，我们使用 Vue.component 来定义全局组件，紧接着用 new Vue({ el: '#container '}) 在每个页面内指定一个容器元素。 
+
+这种方案在只是使用 JavaScript 增强某个视图的中小型项目中表现得很好。然而在更复杂的项目中，或者当你的前端完全采用 JavaScript 驱动的时候，以下弊端就显现出来： 
+• 全局定义(Global definitions) 强制要求每个 component 中的命名不得重复 
+• 字符串模板(String templates) 缺乏语法高亮，在 HTML 有多行的时候，需要用到丑陋的 \ 
+• 不支持CSS(No CSS support) 意味着当 HTML 和 JavaScript 组件化时，CSS 明显被遗漏 
+• 没有构建步骤(No build step) 限制只能使用 HTML 和 ES5 JavaScript, 而不能使用预处理器，如 Pug (formerly Jade) 和 Babel 
+
+文件扩展名为 .vue 的 single-file components(单文件组件) 为以上所有问题提供了解决方法，并且还可以使用 Webpack 或 Browserify 等构建工具。 
+
+这是一个文件名为 Hello.vue 的简单实例： 
+
+
+
+现在我们获得： 
+• 完整语法高亮 
+• CommonJS 模块 
+• 组件化的 CSS 
+
+正如我们说过的，我们可以使用预处理器来构建简洁和功能更丰富的组件，比如 Jade，Babel (with ES2015 modules)，和 Stylus。 
+
+
+
+这些特定的语言只是例子，你可以只是简单地使用 Buble，TypeScript，SCSS，PostCSS - 或者其他任何能够帮助你提高生产力的预处理器。 
+
+起步 
+
+针对刚接触 JavaScript 模块开发系统的用户 
+
+有了 .vue 组件，我们就进入了高级 JavaScirpt 应用领域。如果你没有准备好的话，意味着还需要学会使用一些附加的工具： 
+
+• Node Package Manager (NPM): 阅读 Getting Started guide 直到 10: Uninstalling global packages章节. 
+
+
+• Modern JavaScript with ES2015/16: 阅读 Babel 的 Learn ES2015 guide. 你不需要立刻记住每一个方法，但是你可以保留这个页面以便后期参考。 
+
+
+在你花一些时日了解这些资源之后，我们建议你参考 webpack-simple 。只要遵循指示，你就能很快的运行一个用到 .vue 组件，ES2015 和 热重载( hot-reloading ) 的Vue项目! 
+
+这个模板使用 Webpack，一个能将多个模块打包成最终应用的模块打包工具。 这个视频 介绍了Webpack的更多相关信息。 学习了这些基础知识后， 你可能想看看 这个在 Egghead.io上的 高级 Webpack 课程. 
+
+在 Webpack中，每个模块被打包到 bundle 之前都由一个相应的 “loader” 来转换，Vue 也提供 vue-loader 插件来执行 .vue 单文件组件 的转换. 这个 webpack-simple 模板已经为你准备好了所有的东西，但是如果你想了解更多关于 .vue 组件和 Webpack 如何一起运转的信息，你可以阅读 vue-loader 的文档。 
+
+针对高级用户 
+
+无论你更钟情 Webpack 或是 Browserify，我们为简单的和更复杂的项目都提供了一些文档模板。我们建议浏览 github.com/vuejs-templates，找到你需要的部分，然后参考 README 中的说明，使用 vue-cli 工具生成新的项目。 
+
+Webpack 中，每个模块在构建前被加载器转变，Vue 官方插件 vue-loader 用来转变 .vue 单文件组件。 webpack-simple 模板已经准备好了一切， 如果要更多了解 .vue 如何和 Webpack 配合工作， 请看 vue-loader 文档 
+
+单元测试
+
+
+配置和工具 
+
+任何兼容基于模块的构建系统都可以正常使用，但如果你需要一个具体的建议，可以使用Karma进行自动化测试。它有很多社区版的插件，包括对Webpack和Browserify的支持。更多详细的安装步骤，请参考各项目的安装文档，通过这些Karma配置的例子可以快速帮助你上手（Webpack配置，Browserify配置）。 
+
+简单的断言 
+
+在测试的代码结构方面，你不必在你的组件中做任何特殊的事情使它们可测试。主要导出原始设置就可以了： 
+
+1.<template>
+2.  <span>{{ message }}</span>
+3.</template>
+4.<script>
+5.  export default {
+6.    data () {
+7.      return {
+8.        message: 'hello!'
+9.      }
+10.    },
+11.    created () {
+12.      this.message = 'bye!'
+13.    }
+14.  }
+15.</script>
+
+
+当测试的组件时，所要做的就是导入对象和Vue然后使用许多常见的断言： 
+
+1.// 导入Vue.js和组件，进行测试
+2.import Vue from 'vue'
+3.import MyComponent from 'path/to/MyComponent.vue'
+4.// 这里是一些Jasmine 2.0的测试，你也可以使用你喜欢的任何断言库或测试工具。
+5.describe('MyComponent', () => {
+6.  // 检查原始组件选项
+7.  it('has a created hook', () => {
+8.    expect(typeof MyComponent.created).toBe('function')
+9.  })
+10.  // 评估原始组件选项中的函数的结果
+11.  it('sets the correct default data', () => {
+12.    expect(typeof MyComponent.data).toBe('function')
+13.    const defaultData = MyComponent.data()
+14.    expect(defaultData.message).toBe('hello!')
+15.  })
+16.  // 检查mount中的组件实例
+17.  it('correctly sets the message when created', () => {
+18.    const vm = new Vue(MyComponent).$mount()
+19.    expect(vm.message).toBe('bye!')
+20.  })
+21.  // 创建一个实例并检查渲染输出
+22.  it('renders the correct message', () => {
+23.    const Ctor = Vue.extend(MyComponent)
+24.    const vm = new Ctor().$mount()
+25.    expect(vm.$el.textContent).toBe('bye!')
+26.  })
+27.})
+
+
+编写可被测试的组件 
+
+很多组件的渲染输出由它的props决定。事实上，如果一个组件的渲染输出完全取决于它的props，那么它会让测试变得简单，就好像断言不同参数的纯函数的返回值。看下面这个例子: 
+
+1.<template>
+2.  <p>{{ msg }}</p>
+3.</template>
+4.<script>
+5.  export default {
+6.    props: ['msg']
+7.  }
+8.</script>
+
+
+你可以在不同的props中，通过 propsData 选项断言它的渲染输出: 
+
+1.import Vue from 'vue'
+2.import MyComponent from './MyComponent.vue'
+3.// 挂载元素并返回已渲染的文本的工具函数 
+4.function getRenderedText (Component, propsData) {
+5.  const Ctor = Vue.extend(Component)
+6.  const vm = new Ctor({ propsData }).$mount()
+7.  return vm.$el.textContent
+8.}
+9.describe('MyComponent', () => {
+10.  it('render correctly with different props', () => {
+11.    expect(getRenderedText(MyComponent, {
+12.      msg: 'Hello'
+13.    })).toBe('Hello')
+14.    expect(getRenderedText(MyComponent, {
+15.      msg: 'Bye'
+16.    })).toBe('Bye')
+17.  })
+18.})
+
+
+主张异步更新 
+
+由于Vue进行异步更新DOM的情况，一些依赖DOM更新结果的断言必须在Vue nexttick回调中进行： 
+
+1.// 在状态更新后检查生成的HTML
+2.it('updates the rendered message when vm.message updates', done => {
+3.  const vm = new Vue(MyComponent).$mount()
+4.  vm.message = 'foo'
+5.  // 在状态改变后和断言DOM更新前等待一刻
+6.  Vue.nextTick(() => {
+7.    expect(vm.$el.textContent).toBe('foo')
+8.    done()
+9.  })
+10.})
+
+
+我们计划做一个通用的测试工具集，让不同策略的渲染输出(例如忽略子组件的基本渲染)和断言变得更简单。 
+
+服务端渲染
+
+
+需要服务端渲染（SSR）吗？ 
+
+在开始服务端渲染前，我们先看看它能给我们带来什么，以及什么时候需要用它。 
+
+SEO（搜索引擎优化） 
+
+谷歌和Bing可以很好地索引同步的JavaScript应用。同步在这里是个关键词。如果应用启动时有一个加载动画，然后内容通过ajax获取，那爬虫不会等待他们加载完成。 
+
+这意味着在异步获取内容的页面上很需要进行搜索引擎优化的时候，服务端渲染就很重要。 
+
+客户端的网络比较慢 
+
+用户可能在网络比较慢的情况下从远处访问网站 - 或者通过比较差的带宽。 这些情况下，尽量减少页面请求数量，来保证用户尽快看到基本的内容。 
+
+可以用 Webpack的代码拆分 避免强制用户下载整个单页面应用，但是，这样也远没有下载个单独的预先渲染过的HTML文件性能高。 
+
+客户端运行在老的(或者直接没有)JavaScript引擎上 
+
+对于世界上的一些地区人，可能只能用1998年产的电脑访问互联网的方式使用计算机。而Vue只能运行在IE9以上的浏览器，你可以也想为那些老式浏览器提供基础内容 - 或者是在命令行中使用 Lynx的时髦的黑客。 
+
+服务端渲染 对比 预渲染(Prerendering) 
+
+如果你只是用服务端渲染来改善一个少数的营销页面（如 首页，关于，联系 等等）的SEO，那你可以用预渲染替换。预渲染不像服务器渲染那样即时编译HTML,预渲染只是在构建时为了特定的路由生成特定的几个静态页面。其优势是预渲染的设置更加简单，可以保持前端是一个完整的静态站。 
+
+你用webpack可以很简单地通过prerender-spa-plugin来添加预渲染，它被广泛地用在Vue应用上 - 事实上，创建者也是Vue核心团队成员之一。 
+
+Hello World 
+
+准备在行动中体验服务端渲染吧。服务端渲染(即SSR)听起来很复杂，不过一个简单的Node脚本只需要3步就可以实现这个功能: 
+
+1.// 步骤 1:创建一个Vue实例
+2.var Vue = require('vue')
+3.var app = new Vue({
+4.  render: function (h) {
+5.    return h('p', 'hello world')
+6.  }
+7.})
+8.// 步骤 2: 创建一个渲染器
+9.var renderer = require('vue-server-renderer').createRenderer()
+10.// 步骤 3: 将 Vue实例 渲染成 HTML
+11.renderer.renderToString(app, function (error, html) {
+12.  if (error) throw error
+13.  console.log(html)
+14.  // => <p server-rendered="true">hello world</p>
+15.})
+
+
+这并不困难。当然这个示例比大部分应用都简单。我们不必担心： 
+• 一个Web服务器 
+• 流式响应 
+• 组件缓存 
+• 构建过程 
+• 路由 
+• Vuex状态管理 
+
+这个指南的其余部分，我们将探讨这些功能怎样运作。一旦你理解了基础，我们会提供更多细节和进一步的示例来帮助你解决意外情况。 
+
+通过Express Web服务器实现简单的服务端渲染 
+
+如果没有一个Web服务器，很难说是服务端渲染，所以我们来补充它。我们将构建一个非常简单的服务端渲染应用，只用ES5，也不带其他构建步骤或Vue插件。 
+
+启动一个应用告诉用户他们在一个页面上花了多少时间。 
+
+1.new Vue({
+2.  template: '<div>你已经在这花了 {{ counter }} 秒。</div>',
+3.  data: {
+4.    counter: 0
+5.  },
+6.  created: function () {
+7.    var vm = this
+8.    setInterval(function () {
+9.      vm.counter += 1
+10.    }, 1000)
+11.  }
+12.})
+
+
+为了适应服务端渲染，我们需要进行一些修改，让它可以在浏览器和Node中渲染： 
+• 在浏览器中，将我们的应用实例添加到全局上下文（ window）上,我们可以安装它。 
+• 在Node中，导出一个工厂函数让我们可以为每个请求创建应用实例。 
+
+实现这个需要一点模板： 
+
+1.// assets/app.js
+2.(function () { 'use strict'
+3.  var createApp = function () {
+4.    // ---------------------
+5.    // 开始常用的应用代码
+6.    // ---------------------
+7.    // 主要的Vue实例必须返回，并且有一个根节点在id "app"上，这样客户端可以加载它。
+8.    return new Vue({
+9.      template: '<div id="app">你已经在这花了 {{ counter }} 秒。</div>',
+10.      data: {
+11.        counter: 0
+12.      },
+13.      created: function () {
+14.        var vm = this
+15.        setInterval(function () {
+16.          vm.counter += 1
+17.        }, 1000)
+18.      }
+19.    })
+20.    // -------------------
+21.    // 结束常用的应用代码
+22.    // -------------------
+23.  }
+24.  if (typeof module !== 'undefined' && module.exports) {
+25.    module.exports = createApp
+26.  } else {
+27.    this.app = createApp()
+28.  }
+29.}).call(this)
+
+
+现在有了应用代码，接着加一个 html文件。 
+
+1.<!-- index.html -->
+2.<!DOCTYPE html>
+3.<html>
+4.<head>
+5.  <title>My Vue App</title>
+6.  <script src="/assets/vue.js"></script>
+7.</head>
+8.<body>
+9.  <div id="app"></div>
+10.  <script src="/assets/app.js"></script>
+11.  <script>app.$mount('#app')</script>
+12.</body>
+13.</html>
+
+
+主要引用assets文件夹中我们先前创建的app.js，以及vue.js文件，我们就有了一个可以运行的单页面应用 
+
+然后为了实现服务端渲染，在服务端需要加一个步骤。 
+
+1.// server.js
+2.'use strict'
+3.var fs = require('fs')
+4.var path = require('path')
+5.// 定义全局的Vue为了服务端的app.js
+6.global.Vue = require('vue')
+7.// 获取HTML布局
+8.var layout = fs.readFileSync('./index.html', 'utf8')
+9.// 创建一个渲染器
+10.var renderer = require('vue-server-renderer').createRenderer()
+11.// 创建一个Express服务器
+12.var express = require('express')
+13.var server = express()
+14.// 部署静态文件夹为 "assets"文件夹
+15.server.use('/assets', express.static(
+16.  path.resolve(__dirname, 'assets')
+17.))
+18.// 处理所有的Get请求
+19.server.get('*', function (request, response) {
+20.  // 渲染我们的Vue应用为一个字符串
+21.  renderer.renderToString(
+22.    // 创建一个应用实例
+23.    require('./assets/app')(),
+24.    // 处理渲染结果
+25.    function (error, html) {
+26.      // 如果渲染时发生了错误
+27.      if (error) {
+28.        // 打印错误到控制台
+29.        console.error(error)
+30.        // 告诉客户端错误
+31.        return response
+32.          .status(500)
+33.          .send('Server Error')
+34.      }
+35.      // 发送布局和HTML文件
+36.      response.send(layout.replace('<div id="app"></div>', html))
+37.    }
+38.  )
+39.})
+40.// 监听5000端口
+41.server.listen(5000, function (error) {
+42.  if (error) throw error
+43.  console.log('Server is running at localhost:5000')
+44.})
+
+
+这样就完成了。整个示例，克隆下来深度实验。一旦它在本地运行时，你可以通过在页面右击选择页面资源（或类似操作）确认服务选渲染真的运行了。可以在body中看到： 
+
+1.<div id="app" server-rendered="true">You have been here for 0 seconds&period;</div>
+
+
+代替: 
+
+1.<div id="app"></div>
+
+
+流式响应 
+
+Vue还支持流式渲染，优先选择适用于支持流的Web服务器。允许HTML一边生成一般写入相应流，而不是在最后一次全部写入。其结果是请求服务速度更快，没有缺点！ 
+
+为了使上一节应用代码适用流式渲染，可以简单的替换 server.get('*',...)为下面的代码： 
+
+1.// 拆分布局成两段HTML
+2.var layoutSections = layout.split('<div id="app"></div>')
+3.var preAppHTML = layoutSections[0]
+4.var postAppHTML = layoutSections[1]
+5.// 处理所有的Get请求
+6.server.get('*', function (request, response) {
+7.  // 渲染我们的Vue实例作为流
+8.  var stream = renderer.renderToStream(require('./assets/app')())
+9.  // 将预先的HTML写入响应
+10.  response.write(preAppHTML)
+11.  // 每当新的块被渲染
+12.  stream.on('data', function (chunk) {
+13.    // 将块写入响应
+14.    response.write(chunk)
+15.  })
+16.  // 当所有的块被渲染完成
+17.  stream.on('end', function () {
+18.    // 将post-app HTML写入响应
+19.    response.end(postAppHTML)
+20.  })
+21.  // 当渲染时发生错误
+22.  stream.on('error', function (error) {
+23.    // 打印错误到控制台
+24.    console.error(error)
+25.    // 告诉客服端发生了错误
+26.    return response
+27.      .status(500)
+28.      .send('Server Error')
+29.  })
+30.})
+
+
+这不比之前的版本复杂，甚至这对你来说都不是个新概念。我们做了： 
+1. 建立流 
+2. 在应用响应前写入HTML 
+3. 在可获得时将应用HTML写入响应 
+4. 在响应最后写入HTML 
+5. 处理任何错误 
+
+组件缓存 
+
+Vue的服务端渲染默认非常快，但是你可以通过缓存渲染好的组件进一步提高性能。这被认为是一种先进的功能，但是，如果缓存了错误的组件（或者正确的组件带有错误的内容）将导致应用渲染出错。特别注意： 
+
+不应该缓存组件包含子组件依赖全局状态（例如来自vuex的状态）。如果这么做，子组件（事实上是整个子树）也会被缓存。所以要特别注意带有slots片段或者子组件的情况。 
+
+设置 
+
+在警告情况之外的，我们可以用下面的方法缓存组件。 
+
+首先，你需要提供给渲染器一个 缓存对象。这有个简单的示例使用 lru-cache 
+
+1.var createRenderer = require('vue-server-renderer').createRenderer
+2.var lru = require('lru-cache')
+3.var renderer = createRenderer({
+4.  cache: lru(1000)
+5.})
+
+
+这将缓存高达1000个独立的渲染。对于更进一步缓存到内容中的配置，看lru-cache设置 
+
+然后对于你想缓存的组件，你可以为他们提供： 
+• 一个唯一的名字 
+• 一个 serverCacheKey函数，返回一个唯一的组件作用域 
+
+例如: 
+
+1.Vue.component({
+2.  name: 'list-item',
+3.  template: '<li>{{ item.name }}</li>',
+4.  props: ['item'],
+5.  serverCacheKey: function (props) {
+6.    return props.item.type + '::' + props.item.id
+7.  }
+8.})
+
+
+缓存的理想组件 
+
+任何纯组件可以被安全缓存 - 这是保证给任何组件传递一样的数据产生相同的HTML。这些场景的例子包括： 
+• 静态的组件 (例如 总是尝试一样的HTML,所以 serverCacheKey 函数可以被返回 true) 
+• 列表组件（当有大量列表，缓存他们可以改善性能） 
+• 通用UI组件 (例如 buttons, alerts, 等等 - 至少他们通过props获取数据而不是 slots或者子组件) 
+
+构建过程，路由，和Vuex状态管理 
+
+现在，应该理解服务端渲染背后的基本概念了。但是，构建过程、路由、Vuex每一个都有自己的注意事项。 
+
+要真正掌握复杂应用下的服务端渲染，我们推荐深度熟悉以下资源： 
+• vue-server-renderer 文档:更多细节在这里，和更多先进的主题一起的文档。 例如 preventing cross-request contamination 和 添加独立的服务构建 
+• vue-hackernews-2.0: 明确整合了 所有主要的Vue库和概念在单个应用中 
+
+过渡效果
+
+
+概述 
+
+Vue 在插入、更新或者移除 DOM 时，提供多种不同方式的应用过渡效果。
+ 包括以下工具： 
+• 在 CSS 过渡和动画中自动应用 class 
+• 可以配合使用第三方 CSS 动画库，如 Animate.css 
+• 在过渡钩子函数中使用 JavaScript 直接操作 DOM 
+• 可以配合使用第三方 JavaScript 动画库，如 Velocity.js 
+
+在这里，我们只会讲到进入、离开和列表的过渡， 你也可以看下一节的 管理过渡状态. 
+
+单元素/组件的过渡 
+
+Vue 提供了 transition 的封装组件，在下列情形中，可以给任何元素和组件添加 entering/leaving 过渡 
+• 条件渲染 （使用 v-if） 
+• 条件展示 （使用 v-show） 
+• 动态组件 
+• 组件根节点 
+
+这里是一个典型的例子： 
+
+1.<div id="demo">
+2.<button v-on:click="show = !show">
+3.Toggle
+4.</button>
+5.<transition name="fade">
+6.<p v-if="show">hello</p>
+7.</transition>
+8.</div>
+
+
+1.new Vue({
+2.el: '#demo',
+3.data: {
+4.show: true
+5.}
+6.})
+
+
+1..fade-enter-active, .fade-leave-active {
+2.transition: opacity .5s
+3.}
+4..fade-enter, .fade-leave-active {
+5.opacity: 0
+6.}
+
+
+效果预览 » 
+
+元素封装成过渡组件之后，在遇到插入或删除时，Vue 将 
+
+1. 自动嗅探目标元素是否有 CSS 过渡或动画，并在合适时添加/删除 CSS 类名。 
+
+
+2. 如果过渡组件设置了过渡的 JavaScript 钩子函数，会在相应的阶段调用钩子函数。 
+
+
+3. 如果没有找到 JavaScript 钩子并且也没有检测到 CSS 过渡/动画，DOM 操作（插入/删除）在下一帧中立即执行。(注意：此指浏览器逐帧动画机制，与 Vue，和Vue的 nextTick 概念不同) 
+
+
+过渡的-CSS-类名 
+
+会有 4 个(CSS)类名在 enter/leave 的过渡中切换 
+
+1. v-enter: 定义进入过渡的开始状态。在元素被插入时生效，在下一个帧移除。 
+
+
+2. v-enter-active: 定义进入过渡的结束状态。在元素被插入时生效，在 transition/animation 完成之后移除。 
+
+
+3. v-leave: 定义离开过渡的开始状态。在离开过渡被触发时生效，在下一个帧移除。 
+
+
+4. v-leave-active: 定义离开过渡的结束状态。在离开过渡被触发时生效，在 transition/animation 完成之后移除。 
+
+
+Transition Diagram 
+
+对于这些在 enter/leave 过渡中切换的类名，v- 是这些类名的前缀。使用 <name="my-transition>" 可以重置前缀，比如 v-enter 替换为 my-transition-enter。 
+
+v-enter-active 和 v-leave-active 可以控制 进入/离开 过渡的不同阶段，在下面章节会有个示例说明。 
+
+CSS 过渡 
+
+常用的过渡都是使用 CSS 过渡。 
+
+下面是一个简单例子： 
+
+1.<div id="example-1">
+2.<button @click="show = !show">
+3.Toggle render
+4.</button>
+5.<transition name="slide-fade">
+6.<p v-if="show">hello</p>
+7.</transition>
+8.</div>
+
+
+1.new Vue({
+2.el: '#example-1',
+3.data: {
+4.show: true
+5.}
+6.})
+
+
+1./* 可以设置不同的进入和离开动画 */
+2./* 设置持续时间和动画函数 */
+3..slide-fade-enter-active {
+4.transition: all .3s ease;
+5.}
+6..slide-fade-leave-active {
+7.transition: all .8s cubic-bezier(1.0, 0.5, 0.8, 1.0);
+8.}
+9..slide-fade-enter, .slide-fade-leave-active {
+10.padding-left: 10px;
+11.opacity: 0;
+12.}
+
+
+效果预览 » 
+
+CSS 动画 
+
+CSS 动画用法同 CSS 过渡，区别是在动画中 v-enter 类名在节点插入 DOM 后不会立即删除，而是在 animationend 事件触发时删除。 
+
+示例： (省略了兼容性前缀) 
+
+1.<div id="example-2">
+2.<button @click="show = !show">Toggle show</button>
+3.<transition name="bounce">
+4.<p v-if="show">Look at me!</p>
+5.</transition>
+6.</div>
+
+
+1.new Vue({
+2.el: '#example-2',
+3.data: {
+4.show: true
+5.}
+6.})
+
+
+1..bounce-enter-active {
+2.animation: bounce-in .5s;
+3.}
+4..bounce-leave-active {
+5.animation: bounce-out .5s;
+6.}
+7.@keyframes bounce-in {
+8.0% {
+9.transform: scale(0);
+10.}
+11.50% {
+12.transform: scale(1.5);
+13.}
+14.100% {
+15.transform: scale(1);
+16.}
+17.}
+18.@keyframes bounce-out {
+19.0% {
+20.transform: scale(1);
+21.}
+22.50% {
+23.transform: scale(1.5);
+24.}
+25.100% {
+26.transform: scale(0);
+27.}
+28.}
+
+
+效果预览 » 
+
+自定义过渡类名 
+
+我们可以通过以下特性来自定义过渡类名： 
+• enter-class 
+• enter-active-class 
+• leave-class 
+• leave-active-class 
+
+他们的优先级高于普通的类名，这对于 Vue 的过渡系统和其他第三方 CSS 动画库，如 Animate.css 结合使用十分有用。 
+
+示例： 
+
+1.<link href="https://unpkg.com/animate.css@3.5.1/animate.min.css" rel="stylesheet" type="text/css">
+2.<div id="example-3">
+3.<button @click="show = !show">
+4.Toggle render
+5.</button>
+6.<transition
+7.name="custom-classes-transition"
+8.enter-active-class="animated tada"
+9.leave-active-class="animated bounceOutRight"
+10.>
+11.<p v-if="show">hello</p>
+12.</transition>
+13.</div>
+
+
+1.new Vue({
+2.el: '#example-3',
+3.data: {
+4.show: true
+5.}
+6.})
+
+
+效果预览 » 
+
+同时使用 Transitions 和 Animations 
+
+Vue 为了知道过渡的完成，必须设置相应的事件监听器。它可以是 transitionend 或 animationend ，这取决于给元素应用的 CSS 规则。如果你使用其中任何一种，Vue 能自动识别类型并设置监听。 
+
+但是，在一些场景中，你需要给同一个元素同时设置两种过渡动效，比如 animation 很快的被触发并完成了，而 transition 效果还没结束。在这种情况中，你就需要使用 type 特性并设置 animation 或 transition 来明确声明你需要 Vue 监听的类型。 
+
+JavaScript 钩子 
+
+可以在属性中声明 JavaScript 钩子 
+
+1.<transition
+2.v-on:before-enter="beforeEnter"
+3.v-on:enter="enter"
+4.v-on:after-enter="afterEnter"
+5.v-on:enter-cancelled="enterCancelled"
+6.v-on:before-leave="beforeLeave"
+7.v-on:leave="leave"
+8.v-on:after-leave="afterLeave"
+9.v-on:leave-cancelled="leaveCancelled"
+10.>
+11.<!-- ... -->
+12.</transition>
+
+
+1.// ...
+2.methods: {
+3.// --------
+4.// 进入中
+5.// --------
+6.beforeEnter: function (el) {
+7.// ...
+8.},
+9.// 此回调函数是可选项的设置
+10.// 与 CSS 结合时使用
+11.enter: function (el, done) {
+12.// ...
+13.done()
+14.},
+15.afterEnter: function (el) {
+16.// ...
+17.},
+18.enterCancelled: function (el) {
+19.// ...
+20.},
+21.// --------
+22.// 离开时
+23.// --------
+24.beforeLeave: function (el) {
+25.// ...
+26.},
+27.// 此回调函数是可选项的设置
+28.// 与 CSS 结合时使用
+29.leave: function (el, done) {
+30.// ...
+31.done()
+32.},
+33.afterLeave: function (el) {
+34.// ...
+35.},
+36.// leaveCancelled 只用于 v-show 中
+37.leaveCancelled: function (el) {
+38.// ...
+39.}
+40.}
+
+
+这些钩子函数可以结合 CSS transitions/animations 使用，也可以单独使用。 
+
+当只用 JavaScript 过渡的时候，  在 enter 和 leave 中，回调函数 done 是必须的 。 否则，它们会被同步调用，过渡会立即完成。 
+
+推荐对于仅使用 JavaScript 过渡的元素添加 v-bind:css="false"，Vue 会跳过 CSS 的检测。这也可以避免过渡过程中 CSS 的影响。 
+
+一个使用 Velocity.js 的简单例子： 
+
+1.<!--
+2.Velocity works very much like jQuery.animate and is
+3.a great option for JavaScript animations
+4.-->
+5.<script src="https://cdnjs.cloudflare.com/ajax/libs/velocity/1.2.3/velocity.min.js"></script>
+6.<div id="example-4">
+7.<button @click="show = !show">
+8.Toggle
+9.</button>
+10.<transition
+11.v-on:before-enter="beforeEnter"
+12.v-on:enter="enter"
+13.v-on:leave="leave"
+14.v-bind:css="false"
+15.>
+16.<p v-if="show">
+17.Demo
+18.</p>
+19.</transition>
+20.</div>
+
+1.new Vue({
+2.  el: '#example-4',
+3.  data: {
+4.    show: false
+5.  },
+6.  methods: {
+7.    beforeEnter: function (el) {
+8.      el.style.opacity = 0
+9.    },
+10.    enter: function (el, done) {
+11.      Velocity(el, { opacity: 1, fontSize: '1.4em' }, { duration: 300 })
+12.      Velocity(el, { fontSize: '1em' }, { complete: done })
+13.    },
+14.    leave: function (el, done) {
+15.      Velocity(el, { translateX: '15px', rotateZ: '50deg' }, { duration: 600 })
+16.      Velocity(el, { rotateZ: '100deg' }, { loop: 2 })
+17.      Velocity(el, {
+18.        rotateZ: '45deg',
+19.        translateY: '30px',
+20.        translateX: '30px',
+21.        opacity: 0
+22.      }, { complete: done })
+23.    }
+24.  }
+25.})
+
+
+效果预览 » 
+
+初始渲染的过渡 
+
+可以通过 appear 特性设置节点的在初始渲染的过渡 
+
+1.<transition appear>
+2.<!-- ... -->
+3.</transition>
+
+
+这里默认和进入和离开过渡一样，同样也可以自定义 CSS 类名。 
+
+1.<transition
+2.appear
+3.appear-class="custom-appear-class"
+4.appear-active-class="custom-appear-active-class"
+5.>
+6.<!-- ... -->
+7.</transition>
+
+
+自定义 JavaScript 钩子： 
+
+1.<transition
+2.appear
+3.v-on:before-appear="customBeforeAppearHook"
+4.v-on:appear="customAppearHook"
+5.v-on:after-appear="customAfterAppearHook"
+6.>
+7.<!-- ... -->
+8.</transition>
+
+
+多个元素的过渡 
+
+我们之后讨论 多个组件的过渡, 对于原生标签可以使用 v-if/v-else 。最常见的多标签过渡是一个列表和描述这个列表为空消息的元素： 
+
+1.<transition>
+2.<table v-if="items.length > 0">
+3.<!-- ... -->
+4.</table>
+5.<p v-else>Sorry, no items found.</p>
+6.</transition>
+
+
+可以这样使用，但是有一点需要注意： 
+
+当有相同标签名的元素切换时，需要通过 key 特性设置唯一的值来标记以让 Vue 区分它们，否则 Vue 为了效率只会替换相同标签内部的内容。即使在技术上没有必要，给在 <transition> 组件中的多个元素设置 key 是一个更好的实践。 
+
+示例: 
+
+1.<transition>
+2.<button v-if="isEditing" key="save">
+3.Save
+4.</button>
+5.<button v-else key="edit">
+6.Edit
+7.</button>
+8.</transition>
+
+
+在一些场景中，也可以给通过给同一个元素的 key 特性设置不同的状态来代替 v-if 和 v-else，上面的例子可以重写为： 
+
+1.<transition>
+2.<button v-bind:key="isEditing">
+3.{{ isEditing ? 'Save' : 'Edit' }}
+4.</button>
+5.</transition>
+
+
+使用多个 v-if 的多个元素的过渡可以重写为绑定了动态属性的单个元素过渡。 例如： 
+
+1.<transition>
+2.<button v-if="docState === 'saved'" key="saved">
+3.Edit
+4.</button>
+5.<button v-if="docState === 'edited'" key="edited">
+6.Save
+7.</button>
+8.<button v-if="docState === 'editing'" key="editing">
+9.Cancel
+10.</button>
+11.</transition>
+
+
+可以重写为： 
+
+1.<transition>
+2.<button v-bind:key="docState">
+3.{{ buttonMessage }}
+4.</button>
+5.</transition>
+
+
+1.// ...
+2.computed: {
+3.buttonMessage: function () {
+4.switch (docState) {
+5.case 'saved': return 'Edit'
+6.case 'edited': return 'Save'
+7.case 'editing': return 'Cancel'
+8.}
+9.}
+10.}
+
+
+过渡模式 
+
+这里还有一个问题，试着点击下面的按钮： 
+ 
+效果预览 » 
+
+在 “on” 按钮和 “off” 按钮的过渡中，两个按钮都被重绘了，一个离开过渡的时候另一个开始进入过渡。这是 <transition> 的默认行为 - 进入和离开同时发生。 
+
+在元素绝对定位在彼此之上的时候运行正常： 
+ 
+效果预览 » 
+
+然后，我们加上 translate 让它们运动像滑动过渡： 
+ 
+效果预览 » 
+
+同时生效的进入和离开的过渡不能满足所有要求，所以 Vue 提供了 过渡模式 
+
+• in-out: 新元素先进行过渡，完成之后当前元素过渡离开。 
+
+
+• out-in: 当前元素先进行过渡，完成之后新元素过渡进入。 
+
+
+用 out-in 重写之前的开关按钮过渡： 
+
+1.<transition name="fade" mode="out-in">
+2.<!-- ... the buttons ... -->
+3.</transition>
+
+ 
+效果预览 » 
+
+只用添加一个简单的特性，就解决了之前的过渡问题而无需任何额外的代码。 
+
+in-out 模式不是经常用到，但对于一些稍微不同的过渡效果还是有用的。
+ 将之前滑动淡出的例子结合： 
+ 
+效果预览 » 
+
+很酷吧？ 
+
+多个组件的过渡 
+
+多个组件的过渡很简单很多 - 我们不需要使用 key 特性。相反，我们只需要使用动态组件: 
+
+1.<transition name="component-fade" mode="out-in">
+2.<component v-bind:is="view"></component>
+3.</transition>
+
+
+1.new Vue({
+2.el: '#transition-components-demo',
+3.data: {
+4.view: 'v-a'
+5.},
+6.components: {
+7.'v-a': {
+8.template: '<div>Component A</div>'
+9.},
+10.'v-b': {
+11.template: '<div>Component B</div>'
+12.}
+13.}
+14.})
+
+
+1..component-fade-enter-active, .component-fade-leave-active {
+2.transition: opacity .3s ease;
+3.}
+4..component-fade-enter, .component-fade-leave-active {
+5.opacity: 0;
+6.}
+
+
+效果预览 » 
+
+列表过渡 
+
+目前为止，关于过渡我们已经讲到： 
+• 单个节点 
+• 一次渲染多个节点 
+
+那么怎么同时渲染整个列表，比如使用 v-for ？在这种场景中，使用 <transition-group> 组件。在我们深入例子之前，先了解关于这个组件的几个特点： 
+• 不同于 <transition>， 它会以一个真实元素呈现：默认为一个 <span>。你也可以通过 tag 特性更换为其他元素。 
+• 元素 一定需要 指定唯一的 key 特性值 
+
+列表的进入和离开过渡 
+
+现在让我们由一个简单的例子深入，进入和离开的过渡使用之前一样的 CSS 类名。 
+
+1.<div id="list-demo" class="demo">
+2.<button v-on:click="add">Add</button>
+3.<button v-on:click="remove">Remove</button>
+4.<transition-group name="list" tag="p">
+5.<span v-for="item in items" v-bind:key="item" class="list-item">
+6.{{ item }}
+7.</span>
+8.</transition-group>
+9.</div>
+
+
+1.new Vue({
+2.el: '#list-demo',
+3.data: {
+4.items: [1,2,3,4,5,6,7,8,9],
+5.nextNum: 10
+6.},
+7.methods: {
+8.randomIndex: function () {
+9.return Math.floor(Math.random() * this.items.length)
+10.},
+11.add: function () {
+12.this.items.splice(this.randomIndex(), 0, this.nextNum++)
+13.},
+14.remove: function () {
+15.this.items.splice(this.randomIndex(), 1)
+16.},
+17.}
+18.})
+
+
+1..list-item {
+2.display: inline-block;
+3.margin-right: 10px;
+4.}
+5..list-enter-active, .list-leave-active {
+6.transition: all 1s;
+7.}
+8..list-enter, .list-leave-active {
+9.opacity: 0;
+10.transform: translateY(30px);
+11.}
+
+
+效果预览 » 
+
+这个例子有个问题，当添加和移除元素的时候，周围的元素会瞬间移动到他们的新布局的位置，而不是平滑的过渡，我们下面会解决这个问题。 
+
+列表的位移过渡 
+
+<transition-group> 组件还有一个特殊之处。不仅可以进入和离开动画，还可以改变定位。要使用这个新功能只需了解新增的 v-move 特性，它会在元素的改变定位的过程中应用。像之前的类名一样，可以通过 name 属性来自定义前缀，也可以通过 move-class 属性手动设置。 
+
+v-move 对于设置过渡的切换时机和过渡曲线非常有用，你会看到如下的例子： 
+
+1.<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.14.1/lodash.min.js"></script>
+2.<div id="flip-list-demo" class="demo">
+3.<button v-on:click="shuffle">Shuffle</button>
+4.<transition-group name="flip-list" tag="ul">
+5.<li v-for="item in items" v-bind:key="item">
+6.{{ item }}
+7.</li>
+8.</transition-group>
+9.</div>
+
+
+1.new Vue({
+2.el: '#flip-list-demo',
+3.data: {
+4.items: [1,2,3,4,5,6,7,8,9]
+5.},
+6.methods: {
+7.shuffle: function () {
+8.this.items = _.shuffle(this.items)
+9.}
+10.}
+11.})
+
+
+1..flip-list-move {
+2.transition: transform 1s;
+3.}
+
+
+效果预览 » 
+
+这个看起来很神奇，内部的实现，Vue 使用了一个叫 FLIP 简单的动画队列
+ 使用 transforms 将元素从之前的位置平滑过渡新的位置。 
+
+我们将之前实现的例子和这个技术结合，使我们列表的一切变动都会有动画过渡。 
+
+1.<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.14.1/lodash.min.js"></script>
+2.<div id="list-complete-demo" class="demo">
+3.<button v-on:click="shuffle">Shuffle</button>
+4.<button v-on:click="add">Add</button>
+5.<button v-on:click="remove">Remove</button>
+6.<transition-group name="list-complete" tag="p">
+7.<span
+8.v-for="item in items"
+9.v-bind:key="item"
+10.class="list-complete-item"
+11.>
+12.{{ item }}
+13.</span>
+14.</transition-group>
+15.</div>
+
+
+1.new Vue({
+2.el: '#list-complete-demo',
+3.data: {
+4.items: [1,2,3,4,5,6,7,8,9],
+5.nextNum: 10
+6.},
+7.methods: {
+8.randomIndex: function () {
+9.return Math.floor(Math.random() * this.items.length)
+10.},
+11.add: function () {
+12.this.items.splice(this.randomIndex(), 0, this.nextNum++)
+13.},
+14.remove: function () {
+15.this.items.splice(this.randomIndex(), 1)
+16.},
+17.shuffle: function () {
+18.this.items = _.shuffle(this.items)
+19.}
+20.}
+21.})
+
+
+1..list-complete-item {
+2.transition: all 1s;
+3.display: inline-block;
+4.margin-right: 10px;
+5.}
+6..list-complete-enter, .list-complete-leave-active {
+7.opacity: 0;
+8.transform: translateY(30px);
+9.}
+10..list-complete-leave-active {
+11.position: absolute;
+12.}
+
+
+效果预览 » 
+
+需要注意的是使用 FLIP 过渡的元素不能设置为 display: inline 。作为替代方案，可以设置为 display: inline-block 或者放置于 flex 中 
+
+FLIP 动画不仅可以实现单列过渡，多维网格的过渡也同样简单: 
+ 
+效果预览 » 
+
+列表的渐进过渡 
+
+通过 data 属性与 JavaScript 通信 ，就可以实现列表的渐进过渡： 
+
+1.<script src="https://cdnjs.cloudflare.com/ajax/libs/velocity/1.2.3/velocity.min.js"></script>
+2.<div id="staggered-list-demo">
+3.<input v-model="query">
+4.<transition-group
+5.name="staggered-fade"
+6.tag="ul"
+7.v-bind:css="false"
+8.v-on:before-enter="beforeEnter"
+9.v-on:enter="enter"
+10.v-on:leave="leave"
+11.>
+12.<li
+13.v-for="(item, index) in computedList"
+14.v-bind:key="item.msg"
+15.v-bind:data-index="index"
+16.>{{ item.msg }}</li>
+17.</transition-group>
+18.</div>
+
+
+1.new Vue({
+2.  el: '#staggered-list-demo',
+3.  data: {
+4.    query: '',
+5.    list: [
+6.      { msg: 'Bruce Lee' },
+7.      { msg: 'Jackie Chan' },
+8.      { msg: 'Chuck Norris' },
+9.      { msg: 'Jet Li' },
+10.      { msg: 'Kung Fury' }
+11.    ]
+12.  },
+13.  computed: {
+14.    computedList: function () {
+15.      var vm = this
+16.      return this.list.filter(function (item) {
+17.        return item.msg.toLowerCase().indexOf(vm.query.toLowerCase()) !== -1
+18.      })
+19.    }
+20.  },
+21.  methods: {
+22.    beforeEnter: function (el) {
+23.      el.style.opacity = 0
+24.      el.style.height = 0
+25.    },
+26.    enter: function (el, done) {
+27.      var delay = el.dataset.index * 150
+28.      setTimeout(function () {
+29.        Velocity(
+30.          el,
+31.          { opacity: 1, height: '1.6em' },
+32.          { complete: done }
+33.        )
+34.      }, delay)
+35.    },
+36.    leave: function (el, done) {
+37.      var delay = el.dataset.index * 150
+38.      setTimeout(function () {
+39.        Velocity(
+40.          el,
+41.          { opacity: 0, height: 0 },
+42.          { complete: done }
+43.        )
+44.      }, delay)
+45.    }
+46.  }
+47.})
+
+效果预览 »
+
+可复用的过渡 
+
+过渡可以通过 Vue 的组件系统实现复用。要创建一个可复用过渡组件，你需要做的就是将 <transition> 或者 <transition-group> 作为根组件，然后将任何子组件放置在其中就可以了。 
+
+使用 template 的简单例子： 
+
+1.Vue.component('my-special-transition', {
+2.  template: '\
+3.    <transition\
+4.      name="very-special-transition"\
+5.      mode="out-in"\
+6.      v-on:before-enter="beforeEnter"\
+7.      v-on:after-enter="afterEnter"\
+8.    >\
+9.      <slot></slot>\
+10.    </transition>\
+11.  ',
+12.  methods: {
+13.    beforeEnter: function (el) {
+14.      // ...
+15.    },
+16.    afterEnter: function (el) {
+17.      // ...
+18.    }
+19.  }
+20.})
+
+
+函数组件更适合完成这个任务： 
+
+1.Vue.component('my-special-transition', {
+2.  functional: true,
+3.  render: function (createElement, context) {
+4.    var data = {
+5.      props: {
+6.        name: 'very-special-transition'
+7.        mode: 'out-in'
+8.      },
+9.      on: {
+10.        beforeEnter: function (el) {
+11.          // ...
+12.        },
+13.        afterEnter: function (el) {
+14.          // ...
+15.        }
+16.      }
+17.    }
+18.    return createElement('transition', data, context.children)
+19.  }
+20.})
+
+
+动态过渡 
+
+在 Vue 中即使是过渡也是数据驱动的！动态过渡最基本的例子是通过 name 特性来绑定动态值。 
+
+1.<transition v-bind:name="transitionName">
+2.  <!-- ... -->
+3.</transition>
+
+
+当你想用 Vue 的过渡系统来定义的 CSS 过渡/动画 在不同过渡间切换会非常有用。 
+
+所有的过渡特性都是动态绑定。它不仅是简单的特性，通过事件的钩子函数方法，可以在获取到相应上下文数据。这意味着，可以根据组件的状态通过 JavaScript 过渡设置不同的过渡效果。 
+
+1.<script src="https://cdnjs.cloudflare.com/ajax/libs/velocity/1.2.3/velocity.min.js"></script>
+2.<div id="dynamic-fade-demo">
+3.  Fade In: <input type="range" v-model="fadeInDuration" min="0" v-bind:max="maxFadeDuration">
+4.  Fade Out: <input type="range" v-model="fadeOutDuration" min="0" v-bind:max="maxFadeDuration">
+5.  <transition
+6.    v-bind:css="false"
+7.    v-on:before-enter="beforeEnter"
+8.    v-on:enter="enter"
+9.    v-on:leave="leave"
+10.  >
+11.    <p v-if="show">hello</p>
+12.  </transition>
+13.  <button v-on:click="stop = true">Stop it!</button>
+14.</div>
+
+
+1.new Vue({
+2.  el: '#dynamic-fade-demo',
+3.  data: {
+4.    show: true,
+5.    fadeInDuration: 1000,
+6.    fadeOutDuration: 1000,
+7.    maxFadeDuration: 1500,
+8.    stop: false
+9.  },
+10.  mounted: function () {
+11.    this.show = false
+12.  },
+13.  methods: {
+14.    beforeEnter: function (el) {
+15.      el.style.opacity = 0
+16.    },
+17.    enter: function (el, done) {
+18.      var vm = this
+19.      Velocity(el,
+20.        { opacity: 1 },
+21.        {
+22.          duration: this.fadeInDuration,
+23.          complete: function () {
+24.            done()
+25.            if (!vm.stop) vm.show = false
+26.          }
+27.        }
+28.      )
+29.    },
+30.    leave: function (el, done) {
+31.      var vm = this
+32.      Velocity(el,
+33.        { opacity: 0 },
+34.        {
+35.          duration: this.fadeOutDuration,
+36.          complete: function () {
+37.            done()
+38.            vm.show = true
+39.          }
+40.        }
+41.      )
+42.    }
+43.  }
+44.})
+
+
+效果预览 » 
+
+最后，创建动态过渡的最终方案是组件通过接受 props 来动态修改之前的过渡。一句老话，唯一的限制是你的想象力。 
+
+过渡状态
+
+
+Vue 的过渡系统提供了非常多简单的方法设置进入、离开和列表的动效。那么对于数据元素本身的动效呢，比如： 
+• 数字和运算 
+• 颜色的显示 
+• SVG 节点的位置 
+• 元素的大小和其他的属性 
+
+所有的原始数字都被事先存储起来，可以直接转换到数字。做到这一步，我们就可以结合 Vue 的响应式和组件系统，使用第三方库来实现切换元素的过渡状态。 
+
+状态动画 与 watcher 
+
+通过 watcher 我们能监听到任何数值属性的数值更新。可能听起来很抽象，所以让我们先来看看使用Tweenjs一个例子： 
+
+1.<script src="https://unpkg.com/tween.js@16.3.4"></script>
+2.<div id="animated-number-demo">
+3.  <input v-model.number="number" type="number" step="20">
+4.  <p>{{ animatedNumber }}</p>
+5.</div>
+
+
+1.new Vue({
+2.  el: '#animated-number-demo',
+3.  data: {
+4.    number: 0,
+5.    animatedNumber: 0
+6.  },
+7.  watch: {
+8.    number: function(newValue, oldValue) {
+9.      var vm = this
+10.      function animate (time) {
+11.        requestAnimationFrame(animate)
+12.        TWEEN.update(time)
+13.      }
+14.      new TWEEN.Tween({ tweeningNumber: oldValue })
+15.        .easing(TWEEN.Easing.Quadratic.Out)
+16.        .to({ tweeningNumber: newValue }, 500)
+17.        .onUpdate(function () {
+18.          vm.animatedNumber = this.tweeningNumber.toFixed(0)
+19.        })
+20.        .start()
+21.      animate()
+22.    }
+23.  }
+24.})
+
+
+效果预览 » 
+
+当你把数值更新时，就会触发动画。这个是一个不错的演示，但是对于不能直接像数字一样存储的值，比如 CSS 中的 color 的值，通过下面的例子我们来通过 Color.js 实现一个例子： 
+
+1.<script src="https://unpkg.com/tween.js@16.3.4"></script>
+2.<script src="https://unpkg.com/color-js@1.0.3/color.js"></script>
+3.<div id="example-7">
+4.  <input
+5.    v-model="colorQuery"
+6.    v-on:keyup.enter="updateColor"
+7.    placeholder="Enter a color"
+8.  >
+9.  <button v-on:click="updateColor">Update</button>
+10.  <p>Preview:</p>
+11.  <span
+12.    v-bind:style="{ backgroundColor: tweenedCSSColor }"
+13.    class="example-7-color-preview"
+14.  ></span>
+15.  <p>{{ tweenedCSSColor }}</p>
+16.</div>
+
+
+1.var Color = net.brehaut.Color
+2.new Vue({
+3.  el: '#example-7',
+4.  data: {
+5.    colorQuery: '',
+6.    color: {
+7.      red: 0,
+8.      green: 0,
+9.      blue: 0,
+10.      alpha: 1
+11.    },
+12.    tweenedColor: {}
+13.  },
+14.  created: function () {
+15.    this.tweenedColor = Object.assign({}, this.color)
+16.  },
+17.  watch: {
+18.    color: function () {
+19.      function animate (time) {
+20.        requestAnimationFrame(animate)
+21.        TWEEN.update(time)
+22.      }
+23.      new TWEEN.Tween(this.tweenedColor)
+24.        .to(this.color, 750)
+25.        .start()
+26.      animate()
+27.    }
+28.  },
+29.  computed: {
+30.    tweenedCSSColor: function () {
+31.      return new Color({
+32.        red: this.tweenedColor.red,
+33.        green: this.tweenedColor.green,
+34.        blue: this.tweenedColor.blue,
+35.        alpha: this.tweenedColor.alpha
+36.      }).toCSS()
+37.    }
+38.  },
+39.  methods: {
+40.    updateColor: function () {
+41.      this.color = new Color(this.colorQuery).toRGB()
+42.      this.colorQuery = ''
+43.    }
+44.  }
+45.})
+
+
+1..example-7-color-preview {
+2.  display: inline-block;
+3.  width: 50px;
+4.  height: 50px;
+5.}
+
+
+效果预览 » 
+
+动态状态转换 
+
+就像 Vue 的过渡组件一样，数据背后状态转换会实时更新，这对于原型设计十分有用。当你修改一些变量，即使是一个简单的 SVG 多边形也可是实现很多难以想象的效果。 
+ 
+效果预览 » 
+
+通过组件组织过渡 
+
+管理太多的状态转换的很快会接近到 Vue 实例或者组件的复杂性，幸好很多的动画可以提取到专用的子组件。
+ 我们来将之前的示例改写一下： 
+
+1.<script src="https://unpkg.com/tween.js@16.3.4"></script>
+2.<div id="example-8">
+3.  <input v-model.number="firstNumber" type="number" step="20"> +
+4.  <input v-model.number="secondNumber" type="number" step="20"> =
+5.  {{ result }}
+6.  <p>
+7.    <animated-integer v-bind:value="firstNumber"></animated-integer> +
+8.    <animated-integer v-bind:value="secondNumber"></animated-integer> =
+9.    <animated-integer v-bind:value="result"></animated-integer>
+10.  </p>
+11.</div>
+
+
+1.// 这种复杂的补间动画逻辑可以被复用
+2.// 任何整数都可以执行动画
+3.// 组件化使我们的界面十分清晰
+4.// 可以支持更多更复杂的动态过渡
+5.// strategies.
+6.Vue.component('animated-integer', {
+7.  template: '<span>{{ tweeningValue }}</span>',
+8.  props: {
+9.    value: {
+10.      type: Number,
+11.      required: true
+12.    }
+13.  },
+14.  data: function () {
+15.    return {
+16.      tweeningValue: 0
+17.    }
+18.  },
+19.  watch: {
+20.    value: function (newValue, oldValue) {
+21.      this.tween(oldValue, newValue)
+22.    }
+23.  },
+24.  mounted: function () {
+25.    this.tween(0, this.value)
+26.  },
+27.  methods: {
+28.    tween: function (startValue, endValue) {
+29.      var vm = this
+30.      function animate (time) {
+31.        requestAnimationFrame(animate)
+32.        TWEEN.update(time)
+33.      }
+34.      new TWEEN.Tween({ tweeningValue: startValue })
+35.        .to({ tweeningValue: endValue }, 500)
+36.        .onUpdate(function () {
+37.          vm.tweeningValue = this.tweeningValue.toFixed(0)
+38.        })
+39.        .start()
+40.      animate()
+41.    }
+42.  }
+43.})
+44.// All complexity has now been removed from the main Vue instance!
+45.new Vue({
+46.  el: '#example-8',
+47.  data: {
+48.    firstNumber: 20,
+49.    secondNumber: 40
+50.  },
+51.  computed: {
+52.    result: function () {
+53.      return this.firstNumber + this.secondNumber
+54.    }
+55.  }
+56.})
+
+
+效果预览 » 
+
+我们能在组件中结合使用这一节讲到各种过渡策略和 Vue 内建的过渡系统。总之，对于完成各种过渡动效几乎没有阻碍。 
+
+混合
+
+
+基础 
+
+混合是一种灵活的分布式复用 Vue 组件的方式。混合对象可以包含任意组件选项。以组件使用混合对象时，所有混合对象的选项将被混入该组件本身的选项。 
+
+例子： 
+
+1.// 定义一个混合对象
+2.var myMixin = {
+3.  created: function () {
+4.    this.hello()
+5.  },
+6.  methods: {
+7.    hello: function () {
+8.      console.log('hello from mixin!')
+9.    }
+10.  }
+11.}
+12.// 定义一个使用混合对象的组件
+13.var Component = Vue.extend({
+14.  mixins: [myMixin]
+15.})
+16.var component = new Component() // -> "hello from mixin!"
+
+
+选项合并 
+
+当组件和混合对象含有同名选项时，这些选项将以恰当的方式混合。比如，同名钩子函数将混合为一个数组，因此都将被调用。另外，混合对象的 钩子将在组件自身钩子 之前 调用 ： 
+
+1.var mixin = {
+2.  created: function () {
+3.    console.log('mixin hook called')
+4.  }
+5.}
+6.new Vue({
+7.  mixins: [mixin],
+8.  created: function () {
+9.    console.log('component hook called')
+10.  }
+11.})
+12.// -> "混合对象的钩子被调用"
+13.// -> "组件钩子被调用"
+
+
+值为对象的选项，例如 methods, components 和 directives，将被混合为同一个对象。 两个对象键名冲突时，取组件对象的键值对。 
+
+1.var mixin = {
+2.  methods: {
+3.    foo: function () {
+4.      console.log('foo')
+5.    },
+6.    conflicting: function () {
+7.      console.log('from mixin')
+8.    }
+9.  }
+10.}
+11.var vm = new Vue({
+12.  mixins: [mixin],
+13.  methods: {
+14.    bar: function () {
+15.      console.log('bar')
+16.    },
+17.    conflicting: function () {
+18.      console.log('from self')
+19.    }
+20.  }
+21.})
+22.vm.foo() // -> "foo"
+23.vm.bar() // -> "bar"
+24.vm.conflicting() // -> "from self"
+
+
+注意： Vue.extend() 也使用同样的策略进行合并。 
+
+全局混合 
+
+也可以全局注册混合对象。 注意使用！ 一旦使用全局混合对象，将会影响到 所有 之后创建的 Vue 实例。使用恰当时，可以为自定义对象注入处理逻辑。 
+
+1.// 为自定义的选项 'myOption' 注入一个处理器。 
+2.Vue.mixin({
+3.  created: function () {
+4.    var myOption = this.$options.myOption
+5.    if (myOption) {
+6.      console.log(myOption)
+7.    }
+8.  }
+9.})
+10.new Vue({
+11.  myOption: 'hello!'
+12.})
+13.// -> "hello!"
+
+
+谨慎使用全局混合对象，因为会影响到每个单独创建的 Vue 实例（包括第三方模板）。大多数情况下，只应当应用于自定义选项，就像上面示例一样。 也可以将其用作 Plugins 以避免产生重复应用 
+
+自定义选项混合策略 
+
+自定义选项将使用默认策略，即简单地覆盖已有值。 如果想让自定义选项以自定义逻辑混合，可以向 Vue.config.optionMergeStrategies 添加一个函数： 
+
+1.Vue.config.optionMergeStrategies.myOption = function (toVal, fromVal) {
+2.  // return mergedVal
+3.}
+
+
+对于大多数对象选项，可以使用 methods 的合并策略: 
+
+1.var strategies = Vue.config.optionMergeStrategies
+2.strategies.myOption = strategies.methods
+
+
+更多高级的例子可以在 Vuex 1.x的混合策略里找到: 
+
+1.const merge = Vue.config.optionMergeStrategies.computed
+2.Vue.config.optionMergeStrategies.vuex = function (toVal, fromVal) {
+3.  if (!toVal) return fromVal
+4.  if (!fromVal) return toVal
+5.  return {
+6.    getters: merge(toVal.getters, fromVal.getters),
+7.    state: merge(toVal.state, fromVal.state),
+8.    actions: merge(toVal.actions, fromVal.actions)
+9.  }
+10.}
+
+路由
+
+
+官方路由 
+
+对于大多数单页面应用，都推荐使用官方支持的vue-router库。更多细节可以看vue-router文档。 
+
+从零开始简单的路由 
+
+如果只需要非常简单的路由而不需要引入整个路由库，可以动态渲染一个页面级的组件像这样： 
+
+1.const NotFound = { template: '<p>Page not found</p>' }
+2.const Home = { template: '<p>home page</p>' }
+3.const About = { template: '<p>about page</p>' }
+4.const routes = {
+5.  '/': Home,
+6.  '/about': About
+7.}
+8.new Vue({
+9.  el: '#app',
+10.  data: {
+11.    currentRoute: window.location.pathname
+12.  },
+13.  computed: {
+14.    ViewComponent () {
+15.      return routes[this.currentRoute] || NotFound
+16.    }
+17.  },
+18.  render (h) { return h(this.ViewComponent) }
+19.})
+
+
+结合HTML5 History API，你可以建立一个非常基本但功能齐全的客户端路由器。可以直接看实例应用 
+
+整合第三方路由 
+
+如果有非常喜欢的第三方路由，如Page.js或者 Director, 整合很简单。 这有个用了Page.js的复杂示例 。 
+
+深入响应式原理
+
+
+大部分的基础内容我们已经讲到了，现在讲点底层内容。Vue 最显著的一个功能是响应系统 —— 模型只是普通对象，修改它则更新视图。这会让状态管理变得非常简单且直观，不过理解它的原理以避免一些常见的陷阱也是很重要的。在本节中，我们将开始深挖 Vue 响应系统的底层细节。 
+
+如何追踪变化 
+
+把一个普通 Javascript 对象传给 Vue 实例来作为它的 data 选项，Vue 将遍历它的属性，用 Object.defineProperty 将它们转为 getter/setter。这是 ES5 的特性，不能打补丁实现，这便是为什么 Vue 不支持 IE8 以及更低版本浏览器的原因。 
+
+用户看不到 getter/setters，但是在内部它们让 Vue 追踪依赖，在属性被访问和修改时通知变化。这里需要注意的问题是浏览器控制台在打印数据对象时 getter/setter 的格式化并不同，所以你可能需要安装 vue-devtools 来获取更加友好的检查接口。 
+
+每个组件实例都有相应的 watcher 程序实例，它会在组件渲染的过程中把属性记录为依赖，之后当依赖项的 setter 被调用时，会通知 watcher 重新计算，从而致使它关联的组件得以更新。 
+
+data 
+
+变化检测问题 
+
+受现代 Javascript 的限制(以及 Object.observe 的废弃)，Vue 不能检测到对象属性的添加或删除。因为 Vue 在初始化实例时将属性转为 getter/setter，所以属性必须在 data 对象上才能让 Vue 转换它，这样才能让它是响应的。例如： 
+
+1.var vm = new Vue({
+2.data:{
+3.a:1
+4.}
+5.})
+6.// `vm.a` 是响应的
+7.vm.b = 2
+8.// `vm.b` 是非响应的
+
+
+Vue 不允许在已经创建的实例上动态添加新的根级响应式属性（root-level reactive properties）。然而它可以使用 Vue.set(object, key, value) 方法将响应属性添加到嵌套的对象上： 
+
+1.Vue.set(vm.someObject, 'b', 2)
+
+
+您还可以使用 vm.$set 实例方法，这也是全局 Vue.set 方法的别名： 
+
+1.this.$set(this.someObject,'b',2)
+
+
+有时你想向已有对象上添加一些属性，例如使用 Object.assign() 或 _.extend() 方法来添加属性。但是，添加到对象上的新属性不会触发更新。在这种情况下可以创建一个新的对象，让它包含原对象的属性和新的属性： 
+
+1.// 代替 `Object.assign(this.someObject, { a: 1, b: 2 })`
+2.this.someObject = Object.assign({}, this.someObject, { a: 1, b: 2 })
+
+
+也有一些数组相关的问题，之前已经在列表渲染中讲过。 
+
+由于 Vue 不允许动态添加根级响应式属性，所以你必须在初始化实例前声明根级响应式属性，哪怕只是一个空值: 
+
+1.var vm = new Vue({
+2.data: {
+3.// 声明 message 为一个空值字符串
+4.message: ''
+5.},
+6.template: '<div>{{ message }}</div>'
+7.})
+8.// 之后设置 `message` 
+9.vm.message = 'Hello!'
+
+
+如果你不在 data 对象中声明 message，Vue 将发出警告表明你的渲染方法正试图访问一个不存在的属性。 
+
+这样的限制在背后是有其技术原因的，在依赖项跟踪系统中，它消除了一类边界情况，也使 Vue 实例在类型检查系统的帮助下运行的更高效。在代码可维护性方面上这也是重要的一点：data 对象就像组件状态的模式（Schema），在它上面声明所有的属性让组织代码更易于被其他开发者或是自己回头重新阅读时更加快速地理解。 
+
+异步更新队列 
+
+你应该注意到 Vue 执行 DOM 更新是异步的，只要观察到数据变化，Vue 就开始一个队列，将同一事件循环内所有的数据变化缓存起来。如果一个 watcher 被多次触发，只会推入一次到队列中。然后，在接下来的事件循环中，Vue 刷新队列并仅执行必要的 DOM 更新。Vue 在内部使用 Promise.then 和 MutationObserver 为可用的异步队列调用回调 setTimeout(fn, 0). 
+
+例如，当你设置 vm.someData = 'new value'，该组件不会马上被重新渲染。当刷新队列时，这个组件会在下一次事件循环清空队列时更新。我们基本不用关心这个过程，但是如果你想在 DOM 状态更新后做点什么，这就可能会有些棘手。一般来讲，Vue 鼓励开发者沿着数据驱动的思路，尽量避免直接接触 DOM，但是有时我们确实要这么做。为了在数据变化之后等待 Vue 完成更新 DOM，可以在数据变化之后立即使用 Vue.nextTick(callback)。这样回调在 DOM 更新完成后就会调用。例如： 
+
+1.<div id="example">{{message}}</div>
+
+
+1.var vm = new Vue({
+2.el: '#example',
+3.data: {
+4.message: '123'
+5.}
+6.})
+7.vm.message = 'new message' // 更改数据
+8.vm.$el.textContent === 'new message' // false
+9.Vue.nextTick(function () {
+10.vm.$el.textContent === 'new message' // true
+11.})
+
+
+vm.$nextTick() 这个实例方法在组件内使用特别方便，因为它不需要全局 Vue，它的回调 this 将自动绑定到当前的 Vue 实例上： 
+1.Vue.component('example', {
+2.template: '<span>{{ message }}</span>',
+3.data: function () {
+4.return {
+5.message: 'not updated'
+6.}
+7.},
+8.methods: {
+9.updateMessage: function () {
+10.this.message = 'updated'
+11.console.log(this.$el.textContent) // => 'not updated'
+12.this.$nextTick(function () {
+13.console.log(this.$el.textContent) // => 'updated'
+14.})
+15.}
+16.}
+17.})
+
+生产环境部署
+
+
+删除警告 
+
+为了减少文件大小，Vue 精简独立版本已经删除了所有警告，但是当你使用 Webpack 或 Browserify 等工具时，你需要一些额外的配置实现这点。 
+
+Webpack 
+
+使用 Webpack 的 DefinePlugin 来指定生产环境，以便在压缩时可以让 UglifyJS 自动删除代码块内的警告语句。例如配置： 
+
+1.var webpack = require('webpack')
+2.module.exports = {
+3.  // ...
+4.  plugins: [
+5.    // ...
+6.    new webpack.DefinePlugin({
+7.      'process.env': {
+8.        NODE_ENV: '"production"'
+9.      }
+10.    }),
+11.    new webpack.optimize.UglifyJsPlugin({
+12.      compress: {
+13.        warnings: false
+14.      }
+15.    })
+16.  ]
+17.}
+
+
+Browserify 
+• 运行打包命令，设置 NODE_ENV 为 "production"。等于告诉 vueify 避免引入热重载和开发相关代码。 
+• 使用一个全局 envify 转换你的 bundle 文件。这可以精简掉包含在 Vue 源码中所有环境变量条件相关代码块内的警告语句。例如： 
+
+1.NODE_ENV=production browserify -g envify -e main.js | uglifyjs -c -m > build.js
+
+• 使用 vueify 中包含的 extract-css 插件，提取样式到单独的css文件。 
+
+1.NODE_ENV=production browserify -g envify -p [ vueify/plugins/extract-css -o build.css ] -e main.js | uglifyjs -c -m > build.js
+
+
+跟踪运行时错误 
+
+如果在组件渲染时出现运行错误，错误将会被传递至全局 Vue.config.errorHandler 配置函数（如果已设置）。利用这个钩子函数和错误跟踪服务（如 Sentry，它为 Vue 提供官方集成），可能是个不错的主意。 
+
+提取 CSS 
+
+使用单文件组件时，<style> 标签在开发运行过程中会被动态实时注入。在生产环境中，你可能需要从所有组件中提取样式到单独的 CSS 文件中。有关如何实现的详细信息，请查阅 vue-loader 和 vueify 相应文档。 
+
+vue-cli 已经配置好了官方的 webpack 模板。 
+
+状态管理
+
+
+类 Flux 状态管理的官方实现 
+
+由于多个状态分散的跨越在许多组件和交互间各个角落，大型应用复杂度也经常逐渐增长。为了解决这个问题，Vue 提供 vuex： 我们有受到 Elm 启发的状态管理库。vuex 甚至集成到 vue-devtools，无需配置即可访问时光旅行。 
+
+React 的开发者请参考以下信息 
+
+如果你是来自 React 的开发者，你可能会对 vuex 和 redux 间的差异表示关注，redux 是 React 生态环境中最流行的 Flux 实现。Redux 事实上无法感知视图层，所以它能够轻松的通过一些简单绑定和Vue一起使用。vuex区别在于它是一个专门为 vue 应用所设计。这使得它能够更好地和vue进行整合，同时提供简洁的API和改善过的开发体验。 
+
+简单状态管理起步使用 
+
+经常被忽略的是，Vue 应用中原始 数据 对象的实际来源 - 当访问数据对象时，一个 Vue 实例只是简单的代理访问。所以，如果你有一处需要被多个实例间共享的状态，可以简单地通过维护一份数据来实现共享： 
+
+1.const sourceOfTruth = {}
+2.const vmA = new Vue({
+3.  data: sourceOfTruth
+4.})
+5.const vmB = new Vue({
+6.  data: sourceOfTruth
+7.})
+
+
+现在当 sourceOfTruth 发生变化，vmA 和 vmB 都将自动的更新引用它们的视图。子组件们的每个实例也会通过 this.$root.$data 去访问。现在我们有了唯一的实际来源，但是，调试将会变为噩梦。任何时间，我们应用中的任何部分，在任何数据改变后，都不会留下变更过的记录。 
+
+为了解决这个问题，我们采用一个简单的 store 模式： 
+
+1.var store = {
+2.  debug: true,
+3.  state: {
+4.    message: 'Hello!'
+5.  },
+6.  setMessageAction (newValue) {
+7.    this.debug && console.log('setMessageAction triggered with', newValue)
+8.    this.state.message = newValue
+9.  },
+10.  clearMessageAction () {
+11.    this.debug && console.log('clearMessageAction triggered')
+12.    this.state.message = 'action B triggered'
+13.  }
+14.}
+
+
+需要注意，所有 store 中 state 的改变，都放置在 store 自身的 action 中去管理。这种集中式状态管理能够被更容易地理解哪种类型的 mutation 将会发生，以及它们是如何被触发。当错误出现时，我们现在也会有一个 log 记录 bug 之前发生了什么。 
+
+此外，每个实例/组件仍然可以拥有和管理自己的私有状态： 
+
+1.var vmA = new Vue({
+2.  data: {
+3.    privateState: {},
+4.    sharedState: store.state
+5.  }
+6.})
+7.var vmB = new Vue({
+8.  data: {
+9.    privateState: {},
+10.    sharedState: store.state
+11.  }
+12.})
+
+
+状态管理 
+
+重要的是，注意你不应该在 action 中 替换原始的状态对象 - 组件和 store 需要引用同一个共享对象，mutation 才能够被观察 
+
+接着我们继续延伸约定，组件不允许直接修改属于 store 实例的 state，而应执行 action 来分发 (dispatch) 事件通知 store 去改变，我们最终达成了 Flux 架构。这样约定的好处是，我们能够记录所有 store 中发生的 state 改变，同时实现能做到记录变更 (mutation) 、保存状态快照、历史回滚/时光旅行的先进的调试工具。 
+
+vuex 给我们带来了整个循环机制，如果你读了这么久，不妨去尝试一下它！ 
+
+自定义指令
+
+
+简介 
+
+除了默认设置的核心指令( v-model 和 v-show ),Vue 也允许注册自定义指令。注意，在 Vue2.0 里面，代码复用的主要形式和抽象是组件——然而，有的情况下,你仍然需要对纯 DOM 元素进行底层操作,这时候就会用到自定义指令。 
+
+下面这个例子将聚焦一个 input 元素，像这样： 
+
+ 效果预览 » 
+
+当页面加载时，元素将获得焦点。事实上，你访问后还没点击任何内容，input 就获得了焦点。现在让我们完善这个指令： 
+
+1.// 注册一个全局自定义指令 v-focus
+2.Vue.directive('focus', {
+3.  // 当绑定元素插入到 DOM 中。
+4.  inserted: function (el) {
+5.    // 聚焦元素
+6.    el.focus()
+7.  }
+8.})
+
+
+也可以注册局部指令，组件中接受一个 directives 的选项： 
+
+1.directives: {
+2.  focus: {
+3.    // 指令的定义---
+4.  }
+5.}
+
+
+然后你可以在模板中任何元素上使用新的 v-focus 属性： 
+
+1.<input v-focus>
+
+
+钩子函数 
+
+指令定义函数提供了几个钩子函数（可选）： 
+
+• bind: 只调用一次，指令第一次绑定到元素时调用，用这个钩子函数可以定义一个在绑定时执行一次的初始化动作。 
+
+
+• inserted: 被绑定元素插入父节点时调用（父节点存在即可调用，不必存在于 document 中）。 
+
+
+• update: 被绑定元素所在的模板更新时调用，而不论绑定值是否变化。通过比较更新前后的绑定值，可以忽略不必要的模板更新（详细的钩子函数参数见下）。 
+
+
+• componentUpdated: 被绑定元素所在模板完成一次更新周期时调用。 
+
+
+• unbind: 只调用一次， 指令与元素解绑时调用。 
+
+
+接下来我们来看一下钩子函数的参数 (包括 el，binding，vnode，oldVnode) 。 
+
+钩子函数参数 
+
+钩子函数被赋予了以下参数： 
+• el: 指令所绑定的元素，可以用来直接操作 DOM 。 
+• binding: 一个对象，包含以下属性： ◦ name: 指令名，不包括 v- 前缀。 
+◦ value: 指令的绑定值， 例如： v-my-directive="1 + 1", value 的值是 2。 
+◦ oldValue: 指令绑定的前一个值，仅在 update 和 componentUpdated 钩子中可用。无论值是否改变都可用。 
+◦ expression: 绑定值的字符串形式。 例如 v-my-directive="1 + 1" ， expression 的值是 "1 + 1"。 
+◦ arg: 传给指令的参数。例如 v-my-directive:foo， arg 的值是 "foo"。 
+◦ modifiers: 一个包含修饰符的对象。 例如： v-my-directive.foo.bar, 修饰符对象 modifiers 的值是 { foo: true, bar: true }。 
+
+• vnode: Vue 编译生成的虚拟节点，查阅 VNode API 了解更多详情。 
+• oldVnode: 上一个虚拟节点，仅在 update 和 componentUpdated 钩子中可用。 
+
+除了 el 之外，其它参数都应该是只读的，尽量不要修改他们。如果需要在钩子之间共享数据，建议通过元素的 dataset 来进行。 
+
+一个使用了这些参数的自定义钩子样例： 
+
+1.<div id="hook-arguments-example" v-demo:hello.a.b="message"></div>
+
+
+1.Vue.directive('demo', {
+2.  bind: function (el, binding, vnode) {
+3.    var s = JSON.stringify
+4.    el.innerHTML =
+5.      'name: '       + s(binding.name) + '<br>' +
+6.      'value: '      + s(binding.value) + '<br>' +
+7.      'expression: ' + s(binding.expression) + '<br>' +
+8.      'argument: '   + s(binding.arg) + '<br>' +
+9.      'modifiers: '  + s(binding.modifiers) + '<br>' +
+10.      'vnode keys: ' + Object.keys(vnode).join(', ')
+11.  }
+12.})
+13.new Vue({
+14.  el: '#hook-arguments-example',
+15.  data: {
+16.    message: 'hello!'
+17.  }
+18.})
+
+
+效果预览 » 
+
+函数简写 
+
+大多数情况下，我们可能想在 bind 和 update 钩子上做重复动作，并且不想关心其它的钩子函数。可以这样写: 
+
+1.Vue.directive('color-swatch', function (el, binding) {
+2.  el.style.backgroundColor = binding.value
+3.})
+
+
+对象字面量 
+
+如果指令需要多个值，可以传入一个 JavaScript 对象字面量。记住，指令函数能够接受所有合法类型的 Javascript 表达式。 
+
+1.<div v-demo="{ color: 'white', text: 'hello!' }"></div>
+
+
+1.Vue.directive('demo', function (el, binding) {
+2.  console.log(binding.value.color) // => "white"
+3.  console.log(binding.value.text)  // => "hello!"
+4.})
+
+
+
